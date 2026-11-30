@@ -1,6 +1,7 @@
 import { io, type Socket } from "socket.io-client";
 import { API_BASE_URL } from "../api/httpClient";
 import { getAccessToken } from "../auth/authSession";
+import { reconnectWithFreshToken } from "./reconnectWithFreshToken";
 
 // Sent by the API when a notification is created for the signed-in user.
 const NOTIFICATION_CREATED_EVENT = "notification:new";
@@ -23,6 +24,8 @@ export const subscribeToNewNotifications = (listener: Listener): (() => void) =>
       auth: (sendAuth) => sendAuth({ token: getAccessToken() }),
       transports: ["websocket"],
     });
+    const openedSocket = socket;
+    reconnectWithFreshToken(openedSocket, () => socket === openedSocket);
     socket.on(NOTIFICATION_CREATED_EVENT, () => listeners.forEach((notify) => notify()));
     // Strict Mode/Fast Refresh may clean up this subscription immediately.
     // Start on the next task so that cleanup can cancel it before a socket opens.
