@@ -121,8 +121,11 @@ export const MachinesTable = ({ machines, emptyMessage, onChanged }: MachinesTab
                       />
                     )}
                     <MachineRowPhotos machine={machine} />
-                    <span className="truncate font-medium">{machine.label}</span>
-                    {isInactive && <Tag tone="amber">Not active</Tag>}
+                    {/* Stacked, so the tag can't squeeze the asset ID out of the column. */}
+                    <span className="flex min-w-0 flex-col items-start gap-1">
+                      <span className="max-w-full truncate font-medium">{machine.label}</span>
+                      {isInactive && <Tag tone="amber">Not active</Tag>}
+                    </span>
                   </TableCell>
                   <TableCell flex={1.4} className="text-bodyGray">
                     {machine.manufacturer} {machine.model}

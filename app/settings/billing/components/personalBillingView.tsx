@@ -70,14 +70,14 @@ export const PersonalBillingView = () => {
         <h2 className="border-b border-borderGray p-4 font-medium text-ink">Your invoices</h2>
         {invoiceError ? <div role="alert" className="p-4"><p>{invoiceError}</p><Button onClick={() => setReload((value) => value + 1)}>Retry invoices</Button></div> : invoices === null ? <p role="status" className="p-4 text-bodyGray">Loading invoices…</p> : invoices.length === 0 ? <p className="p-4 text-bodyGray">No invoices yet.</p> : <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-surfaceGray text-bodyGray"><tr>{["Month", "Status", "Ex GST", "GST", "Total", "Payment"].map((label) => <th key={label} className="p-3 font-medium">{label}</th>)}</tr></thead>
-            <tbody>{invoices.map((invoice) => <tr key={invoice.invoiceId} className="border-t border-borderGray text-ink">
-              <td className="p-3">{invoice.periodStart.slice(0, 7)}</td>
-              <td className="p-3">{invoice.status.replaceAll("_", " ")}</td>
-              <td className="p-3">{audMoney(invoice.totalExGstCents)}</td>
-              <td className="p-3">{invoice.gstCents === null ? "Pending" : audMoney(invoice.gstCents)}</td>
-              <td className="p-3">{invoice.totalCents === null ? "Pending" : audMoney(invoice.totalCents)}</td>
-              <td className="p-3">{invoice.hostedInvoiceUrl && <a href={invoice.hostedInvoiceUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">View / pay</a>}</td>
+            <thead className="bg-surfaceGray text-bodyGray max-md:hidden"><tr>{["Month", "Status", "Ex GST", "GST", "Total", "Payment"].map((label) => <th key={label} className="p-3 font-medium">{label}</th>)}</tr></thead>
+            <tbody className="max-md:block">{invoices.map((invoice) => <tr key={invoice.invoiceId} className="border-t border-borderGray text-ink max-md:block max-md:py-2">
+              <td data-label="Month" className="p-3 max-md:flex max-md:justify-between max-md:gap-3 max-md:py-1 max-md:before:text-bodyGray max-md:before:content-[attr(data-label)]">{invoice.periodStart.slice(0, 7)}</td>
+              <td data-label="Status" className="p-3 max-md:flex max-md:justify-between max-md:gap-3 max-md:py-1 max-md:before:text-bodyGray max-md:before:content-[attr(data-label)]">{invoice.status.replaceAll("_", " ")}</td>
+              <td data-label="Ex GST" className="p-3 max-md:flex max-md:justify-between max-md:gap-3 max-md:py-1 max-md:before:text-bodyGray max-md:before:content-[attr(data-label)]">{audMoney(invoice.totalExGstCents)}</td>
+              <td data-label="GST" className="p-3 max-md:flex max-md:justify-between max-md:gap-3 max-md:py-1 max-md:before:text-bodyGray max-md:before:content-[attr(data-label)]">{invoice.gstCents === null ? "Pending" : audMoney(invoice.gstCents)}</td>
+              <td data-label="Total" className="p-3 max-md:flex max-md:justify-between max-md:gap-3 max-md:py-1 max-md:before:text-bodyGray max-md:before:content-[attr(data-label)]">{invoice.totalCents === null ? "Pending" : audMoney(invoice.totalCents)}</td>
+              <td data-label="Payment" className="p-3 max-md:flex max-md:justify-between max-md:gap-3 max-md:py-1 max-md:before:text-bodyGray max-md:before:content-[attr(data-label)]">{invoice.hostedInvoiceUrl && <a href={invoice.hostedInvoiceUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">{invoice.status === "paid" ? "View" : "View / pay"}</a>}</td>
             </tr>)}</tbody>
           </table>
         </div>}

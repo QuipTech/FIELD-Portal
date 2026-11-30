@@ -74,6 +74,8 @@ export const SideNav = () => {
       }`}
     >
       <button
+        type="button"
+        aria-label={collapsed ? "Expand menu" : "Collapse menu"}
         onClick={() => setCollapsed((value) => !value)}
         className="mb-1.5 ml-0.5 flex h-[30px] w-[30px] items-center justify-center rounded-lg text-white/55 hover:bg-white/10"
       >
