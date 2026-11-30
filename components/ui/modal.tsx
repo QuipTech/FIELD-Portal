@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, type ReactNode } from "react";
 import { Icon } from "../icons/icon";
 
 interface ModalProps {
@@ -10,6 +12,14 @@ interface ModalProps {
 }
 
 export const Modal = ({ title, children, onClose, widthClassName = "w-[440px]" }: ModalProps) => {
+  // Escape closes a dismissable modal, as it does the drawer.
+  useEffect(() => {
+    if (!onClose) return;
+    const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
+
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-inkStatic/40 p-4">
       <div

@@ -2,7 +2,7 @@ import type { MachineSharing } from "../types/machineGroup";
 
 type AccessFields = Pick<MachineSharing, "isShared" | "accessLevel">;
 
-export const NO_LONGER_ACCESSIBLE_MESSAGE = "You no longer have access to this machine.";
+export const NO_LONGER_ACCESSIBLE_MESSAGE = "This machine doesn't exist, or you no longer have access to it.";
 
 // What the machine detail screens offer, from the machine's own access
 // fields. The API enforces the same rules; these only hide what would fail.
