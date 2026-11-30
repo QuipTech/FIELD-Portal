@@ -21,7 +21,7 @@ interface CaseHeaderBarProps {
 // "Support cases › #1042 Brake pressure alarm on cold start [P1] [Open]",
 // then the screen's own buttons. Only a lost live connection is shown.
 export const CaseHeaderBar = ({ backHref, backLabel, caseNumber, item, audience, isLive, actions }: CaseHeaderBarProps) => (
-  <div className="flex flex-none items-center gap-3 border-b border-borderGray bg-surface px-6 py-4">
+  <div className="flex flex-none items-center gap-3 border-b border-borderGray bg-surface px-6 py-4 max-md:flex-wrap max-md:gap-2 max-md:px-3 max-md:py-2">
     <Link href={backHref} className="text-[17px] text-primary hover:underline">
       {backLabel}
     </Link>
@@ -34,7 +34,7 @@ export const CaseHeaderBar = ({ backHref, backLabel, caseNumber, item, audience,
         <Tag tone={getCasePriorityTone(item.priority)}>{item.priority}</Tag>
         <Tag>{formatCaseCategory(item)}</Tag>
         <CaseStatusBadge status={item.status} audience={audience} />
-        <div className="ml-auto flex flex-none items-center gap-2.5">
+        <div className="ml-auto flex flex-none items-center gap-2.5 max-md:max-w-full max-md:flex-wrap max-md:justify-end">
           {!isLive && (
             <span className="flex items-center gap-1.5 text-xs text-mutedGray" title="New messages will appear once reconnected">
               <span className="h-2 w-2 rounded-full bg-slate-300" />

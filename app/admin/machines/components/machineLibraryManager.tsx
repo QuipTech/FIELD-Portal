@@ -31,7 +31,7 @@ export const MachineLibraryManager = () => {
 
   return (
     <>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 max-md:flex-wrap max-md:gap-2">
         <h1 className="text-[22px] font-medium text-ink">Machine library</h1>
         <Input
           icon="search"

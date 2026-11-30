@@ -99,7 +99,7 @@ const LoginPage = () => {
         subtext="Live machine health, service history and expert knowledge, in one login for every technician on site."
       />
       <AuthPanelBackground>
-        <div className="flex h-full flex-col items-center justify-center gap-5 p-10">
+        <div className="flex h-full flex-col items-center justify-center gap-5 px-4 py-10 md:p-10">
           <Image
             src="/quiptechFieldLogo.png"
             alt="QuipTech FIELD"
@@ -110,7 +110,7 @@ const LoginPage = () => {
           <span className="text-xs text-mutedGray">
             Sign in with your work account
           </span>
-          <div className="flex w-[296px] flex-col gap-3.5">
+          <div className="flex w-[296px] max-w-full flex-col gap-3.5">
             <OauthButtons />
             <OrDivider label="or with work email" />
             <div className="flex flex-col gap-1.5">

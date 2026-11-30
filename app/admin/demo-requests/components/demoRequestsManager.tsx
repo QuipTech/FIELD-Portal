@@ -46,7 +46,7 @@ export const DemoRequestsManager = () => {
 
   return (
     <>
-      <div className="flex items-baseline">
+      <div className="flex items-baseline max-md:flex-wrap max-md:gap-2">
         <h1 className="text-[22px] font-medium text-ink">Demo requests</h1>
         {list && (
           <span className="ml-auto text-xs text-mutedGray">

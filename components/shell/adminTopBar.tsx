@@ -20,7 +20,7 @@ export const AdminTopBar = ({ label, actions }: AdminTopBarProps) => {
       actions={actions}
     >
       <Tag tone="primary">Admin view</Tag>
-      <span className="text-[15px] text-bodyGray">{label}</span>
+      <span className="truncate text-[15px] text-bodyGray max-sm:hidden">{label}</span>
     </TopBar>
   );
 };

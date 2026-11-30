@@ -54,7 +54,7 @@ export const KnowledgeLibrary = () => {
 
   return (
     <>
-      <div className="flex items-center">
+      <div className="flex items-center max-md:flex-wrap max-md:gap-2">
         <h1 className="text-[22px] font-medium text-ink">Knowledge</h1>
         <Link href="/admin/knowledge/brands" className="ml-4 text-sm text-primary">
           Manage brands

@@ -48,7 +48,8 @@ const DashboardTopBar = () => {
   return (
     <TopBar
       actions={
-        <>
+        // Plan and role tags would crowd a phone's top bar; both are in Settings.
+        <div className="flex items-center gap-3 max-sm:hidden">
           {plan.label && (
             <Link href="/settings/billing">
               <Tag tone="primary">{plan.label}</Tag>
@@ -60,7 +61,7 @@ const DashboardTopBar = () => {
             </Link>
           )}
           {role && <Tag tone="primary">{[role, profile?.tenant?.name].filter(Boolean).join(" · ")}</Tag>}
-        </>
+        </div>
       }
     >
       <CollapsibleSearch placeholder="Search machines, manuals, cases" />
@@ -76,7 +77,7 @@ export const DashboardView = () => {
   return (
     <AppShell topBar={<DashboardTopBar />}>
       <main className="relative flex flex-1 flex-col gap-4 overflow-y-auto p-5">
-        <div className="flex items-baseline">
+        <div className="flex items-baseline max-md:flex-wrap max-md:gap-2">
           <h1 className="text-[22px] font-medium text-ink">Dashboard</h1>
           <span className="ml-auto text-xs text-mutedGray">
             {[profile?.tenant?.name, todayLabel()].filter(Boolean).join(" · ")}
@@ -95,7 +96,7 @@ export const DashboardView = () => {
           </div>
         ) : (
           <>
-            <div className="flex gap-3">
+            <div className="flex gap-3 max-md:flex-col">
               <Link href="/cases" className="flex flex-1">
                 <StatCard label="Open cases" value={String(summary.openCases.total)} caption={describeOpenCases(summary)} icon="life" tone="amber" />
               </Link>
@@ -110,11 +111,11 @@ export const DashboardView = () => {
                 tone="primary"
               />
             </div>
-            <div className="flex gap-3">
+            <div className="flex gap-3 max-md:flex-col">
               <FleetUptimeCard uptime={summary.fleetUptime} />
               <CasesByPriorityCard byPriority={summary.openCases.byPriority} />
             </div>
-            <div className="flex min-h-0 flex-1 gap-3">
+            <div className="flex min-h-0 flex-1 gap-3 max-md:flex-none max-md:flex-col">
               <RecentActivityCard items={summary.recentActivity} />
               <MyMachinesCard machines={summary.myMachines} />
             </div>

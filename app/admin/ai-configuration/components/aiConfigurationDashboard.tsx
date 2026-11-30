@@ -28,7 +28,7 @@ export const AiConfigurationDashboard = () => {
 
   return (
     <>
-      <div className="flex items-baseline">
+      <div className="flex items-baseline max-md:flex-wrap max-md:gap-2">
         <h1 className="text-[22px] font-medium text-ink">AI configuration</h1>
         <span className="ml-auto text-xs text-mutedGray">Usage · last {USAGE_PERIOD_DAYS} days</span>
       </div>

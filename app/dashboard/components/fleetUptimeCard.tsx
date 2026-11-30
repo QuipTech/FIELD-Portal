@@ -23,7 +23,7 @@ export const FleetUptimeCard = ({ uptime }: { uptime: FleetUptime }) => {
         <h2 className="text-base font-medium text-ink">Fleet uptime, last {uptime.weeks.length} weeks</h2>
         <span className="ml-auto text-xs text-mutedGray">{caption}</span>
       </div>
-      <div className="flex h-[84px] flex-1 items-end gap-1.5">
+      <div className="flex h-[84px] flex-1 items-end gap-1.5 max-md:flex-none">
         {uptime.weeks.map((week) =>
           week.uptimePercent === null ? (
             <div

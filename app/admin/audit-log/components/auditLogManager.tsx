@@ -34,7 +34,7 @@ export const AuditLogManager = () => {
 
   return (
     <>
-      <div className="flex items-center">
+      <div className="flex items-center max-md:flex-wrap max-md:gap-2">
         <h1 className="text-[22px] font-medium text-ink">Audit log</h1>
         <Button className="ml-auto" onClick={handleExport} disabled={isExporting || !events?.total}>
           <Icon name="download" />

@@ -42,9 +42,9 @@ export const MachinesFilterCard = ({ filters, facets, total, groupOptions, sourc
   const hasFilters = Object.values(filters).some(Boolean);
 
   return (
-    <div className="flex w-[200px] flex-none flex-col gap-3">
-      <div className="flex flex-col gap-3 rounded-xl border border-borderGray bg-surface p-3.5">
-        <div className="flex items-center">
+    <div className="flex w-[200px] flex-none flex-col gap-3 max-md:w-full">
+      <div className="flex flex-col gap-3 rounded-xl border border-borderGray bg-surface p-3.5 max-md:grid max-md:grid-cols-2">
+        <div className="flex items-center max-md:col-span-2">
           <span className="text-xs font-medium uppercase tracking-wide text-mutedGray">Filters</span>
           <Icon name="filter" className="ml-auto h-3.5 w-3.5 stroke-mutedGray" />
         </div>

@@ -29,7 +29,7 @@ export const RolesManager = () => {
 
   return (
     <>
-      <div className="flex items-center">
+      <div className="flex items-center max-md:flex-wrap max-md:gap-2">
         <h1 className="text-[22px] font-medium text-ink">Roles &amp; permissions</h1>
         <Button
           variant="primary"
@@ -48,7 +48,7 @@ export const RolesManager = () => {
       )}
       {loadError && <span className="p-10 text-sm text-danger">{loadError}</span>}
       {!isLoading && !loadError && (
-        <div className="flex min-h-0 flex-1 gap-4">
+        <div className="flex min-h-0 flex-1 gap-4 max-md:flex-none max-md:flex-col">
           <RolesList
             roles={roles}
             selectedRoleId={selectedRole?.id ?? null}
