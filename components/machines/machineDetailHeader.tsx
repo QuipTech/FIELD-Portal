@@ -19,7 +19,7 @@ export const MachineDetailHeader = ({ machine, onStatusChange }: MachineDetailHe
   const router = useRouter();
 
   return (
-    <div className="flex h-14 flex-none items-center gap-2.5 border-b border-borderGray bg-surface px-4">
+    <div className="flex h-14 flex-none items-center gap-2.5 border-b border-borderGray bg-surface px-4 max-md:h-auto max-md:flex-wrap max-md:px-2 max-md:py-2">
       <Link href="/machines" className="text-[15px] text-bodyGray hover:text-ink">
         Machines
       </Link>
@@ -27,7 +27,7 @@ export const MachineDetailHeader = ({ machine, onStatusChange }: MachineDetailHe
       <span className="truncate text-[15px] font-medium text-ink">
         {machine.manufacturer} {machine.model} · {machine.assetId}
       </span>
-      <div className="ml-auto flex flex-none items-center gap-2.5">
+      <div className="ml-auto flex flex-none items-center gap-2.5 max-sm:w-full max-sm:justify-end">
         {/* A shared machine's status is its owner's to set. */}
         {!machine.isShared && <MachineStatusSelect status={machine.status} onChange={onStatusChange} />}
         <PermissionButton

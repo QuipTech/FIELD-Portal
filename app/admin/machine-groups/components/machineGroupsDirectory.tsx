@@ -87,7 +87,7 @@ export const MachineGroupsDirectory = () => {
 
   return (
     <>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 max-md:flex-wrap max-md:gap-2">
         <div className="flex flex-col gap-0.5">
           <h1 className="text-[22px] font-medium text-ink">Machine groups</h1>
           <p className="text-sm text-bodyGray">

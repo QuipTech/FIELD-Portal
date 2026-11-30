@@ -55,7 +55,7 @@ export const UsersDirectory = () => {
 
   return (
     <>
-      <div className="flex items-center">
+      <div className="flex items-center max-md:flex-wrap max-md:gap-2">
         <h1 className="text-[22px] font-medium text-ink">Users</h1>
         <div className="ml-auto flex items-center gap-2">
           <Button variant="primary" onClick={() => setIsInviteOpen(true)} disabled={!roles.data || !organisations.data}>

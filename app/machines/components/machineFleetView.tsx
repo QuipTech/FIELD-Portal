@@ -50,7 +50,7 @@ export const MachineFleetView = ({ search, reloadToken }: MachineFleetViewProps)
     <>
       {data.featuredDown && <FeaturedDownMachineCard featured={data.featuredDown} />}
       {fleet.error && <p className="text-sm text-danger">{fleet.error}</p>}
-      <div className="flex min-h-0 flex-1 gap-3.5">
+      <div className="flex min-h-0 flex-1 gap-3.5 max-md:flex-none max-md:flex-col-reverse">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <MachinesTable
             machines={data.items}

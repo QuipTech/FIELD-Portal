@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MobileNavFrame } from "./mobileNavFrame";
 import { AdminSideNav } from "./adminSideNav";
 
 interface AdminShellProps {
@@ -8,12 +9,8 @@ interface AdminShellProps {
 
 export const AdminShell = ({ topBar, children }: AdminShellProps) => {
   return (
-    <div className="flex h-screen flex-col bg-surfaceGray">
-      {topBar}
-      <div className="flex min-h-0 flex-1">
-        <AdminSideNav />
-        {children}
-      </div>
-    </div>
+    <MobileNavFrame topBar={topBar} nav={<AdminSideNav />}>
+      {children}
+    </MobileNavFrame>
   );
 };

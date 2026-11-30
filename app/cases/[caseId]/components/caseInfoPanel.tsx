@@ -21,7 +21,7 @@ const priorityLabel = (item: SupportCase) =>
 // Read-only: only QuipTech support assigns a case or changes its status
 // or priority.
 export const CaseInfoPanel = ({ item }: { item: SupportCase }) => (
-  <aside className="flex w-[260px] flex-none flex-col gap-4 rounded-2xl border border-borderGray bg-surfaceGray p-4">
+  <aside className="flex w-[260px] max-md:w-full flex-none flex-col gap-4 rounded-2xl border border-borderGray bg-surfaceGray p-4">
     <InfoRow label="Status">
       <CaseStatusBadge status={item.status} audience="customer" />
     </InfoRow>

@@ -84,8 +84,8 @@ export const AdminCaseView = ({ caseNumber, backHref = "/admin/cases" }: AdminCa
           )}
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1">
-          <main className="flex min-w-0 flex-1 flex-col bg-surfaceGray">
+        <div className="max-md:flex-col max-md:overflow-y-auto flex min-h-0 flex-1">
+          <main className="max-md:min-h-[75%] max-md:flex-none flex min-w-0 flex-1 flex-col bg-surfaceGray">
             <div className="flex-1 overflow-y-auto px-6 py-6">
               {thread.isLoading ? (
                 <CaseThreadSkeleton />

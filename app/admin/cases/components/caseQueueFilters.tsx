@@ -22,7 +22,7 @@ const PRIORITY_OPTIONS = [
 
 // Company (the admin only — an agent's cases are their own), priority, status.
 export const CaseQueueFilters = ({ filters, organisations, onChange }: CaseQueueFiltersProps) => (
-  <div className="flex flex-none items-center gap-2 pb-2">
+  <div className="flex flex-none items-center gap-2 pb-2 max-md:flex-wrap">
     {organisations.length > 0 && (
       <FilterChipSelect
         label="Company"

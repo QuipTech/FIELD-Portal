@@ -59,8 +59,8 @@ export const CaseThreadView = ({ caseNumber }: { caseNumber: number }) => {
             )}
           </div>
         ) : (
-          <div className="m-4 flex flex-1 gap-3 overflow-hidden rounded-2xl border border-slate-200/80 bg-surface p-3">
-            <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-surfaceGray">
+          <div className="m-4 flex flex-1 gap-3 overflow-hidden rounded-2xl border border-slate-200/80 bg-surface p-3 max-md:m-2 max-md:flex-col max-md:overflow-y-auto max-md:p-2">
+            <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-surfaceGray max-md:min-h-[75%] max-md:flex-none">
               <div className="flex-1 overflow-y-auto px-6 py-6">
                 {thread.isLoading ? <CaseThreadSkeleton /> : <CaseThread messages={thread.messages} events={thread.events} perspective="customer" />}
                 {thread.error && <p className="mt-3 text-sm text-danger">{thread.error}</p>}

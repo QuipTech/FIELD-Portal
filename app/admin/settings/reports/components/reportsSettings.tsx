@@ -27,7 +27,7 @@ export const ReportsSettings = () => {
 
   return (
     <>
-      <div className="flex items-center">
+      <div className="flex items-center max-md:flex-wrap max-md:gap-2">
         <div className="flex flex-col gap-1">
           <span className="text-xs text-slate-400">Settings · Reports</span>
           <h1 className="text-xl font-bold text-slate-900">Reports &amp; exports</h1>

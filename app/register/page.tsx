@@ -108,7 +108,7 @@ const RegisterPage = () => {
         subtext="Start a self-serve pilot in minutes — no card required to explore the demo."
       />
       <AuthPanelBackground>
-        <div className="flex h-full items-center justify-center p-10">
+        <div className="flex h-full items-center justify-center px-4 py-10 md:p-10">
           <div className="flex w-full max-w-[420px] flex-col gap-3.5">
             <div className="flex flex-col gap-1">
               <h1 className="text-[22px] font-medium text-ink">

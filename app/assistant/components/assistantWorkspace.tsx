@@ -116,7 +116,7 @@ export const AssistantWorkspace = () => {
         </TopBar>
       }
     >
-      <div className="m-4 flex flex-1 overflow-hidden rounded-2xl border border-slate-200/80 bg-surface">
+      <div className="m-4 flex flex-1 overflow-hidden rounded-2xl border border-slate-200/80 bg-surface max-md:m-2 max-md:flex-col max-md:overflow-y-auto">
         <ThreadsRail
           threads={threads.threads}
           activeThreadId={activeThread?.id ?? null}

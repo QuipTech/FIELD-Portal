@@ -33,7 +33,7 @@ export const DiffPanel = ({ diff, isLoading, error, onRetry }: DiffPanelProps) =
   const router = useRouter();
   const { machineId, machine, service, notify, notifyError } = useMachineDetail();
 
-  if (isLoading) return <SkeletonBar className="min-h-[320px] min-w-[320px] flex-1 rounded-xl" />;
+  if (isLoading) return <SkeletonBar className="min-h-[320px] min-w-[320px] max-md:min-w-0 max-md:basis-full flex-1 rounded-xl" />;
   if (error) return <LoadErrorState message={error} onRetry={onRetry} className="flex-1 rounded-xl border border-borderGray" />;
   if (!diff) {
     return (
@@ -41,7 +41,7 @@ export const DiffPanel = ({ diff, isLoading, error, onRetry }: DiffPanelProps) =
         icon="diff"
         title="Nothing to compare yet"
         description="Select two snapshots on the left to see what changed between them. With fewer than two, take a snapshot first."
-        className="min-w-[320px] flex-1 rounded-xl border border-dashed border-borderGrayStrong"
+        className="min-w-[320px] max-md:min-w-0 max-md:basis-full flex-1 rounded-xl border border-dashed border-borderGrayStrong"
       />
     );
   }
@@ -57,7 +57,7 @@ export const DiffPanel = ({ diff, isLoading, error, onRetry }: DiffPanelProps) =
 
   const [fromDay, toDay] = [formatSnapshotDay(diff.from.takenAt), formatSnapshotDay(diff.to.takenAt)];
   return (
-    <section className="flex min-w-[320px] flex-1 flex-col gap-2.5">
+    <section className="flex min-w-[320px] max-md:min-w-0 max-md:basis-full flex-1 flex-col gap-2.5">
       <div className="flex items-baseline">
         <h2 className="text-base font-medium text-ink">Diff · {fromDay} → {toDay}</h2>
         <Tag tone={diff.rows.length ? "amber" : "default"} className="ml-auto">

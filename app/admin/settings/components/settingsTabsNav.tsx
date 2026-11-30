@@ -15,14 +15,14 @@ export const SettingsTabsNav = () => {
   const pathname = usePathname();
 
   return (
-    <div className="flex items-end gap-5">
+    <div className="flex items-end gap-5 max-md:flex-none max-md:overflow-x-auto">
       {tabs.map((tab) => {
         const active = pathname === tab.href;
         return (
           <Link
             key={tab.href}
             href={tab.href}
-            className={`border-b-2 pb-2.5 text-[15px] ${
+            className={`border-b-2 pb-2.5 text-[15px] max-md:flex-none max-md:whitespace-nowrap ${
               active ? "border-[#4F39F6] font-medium text-[#4F39F6]" : "border-transparent text-bodyGray"
             }`}
           >

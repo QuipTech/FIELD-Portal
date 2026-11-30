@@ -138,7 +138,7 @@ export const PaymentTermsCard = ({ terms, onChanged, onAddCard }: PaymentTermsCa
 
       {terms.usesAccountTerms ? (
         <div className="flex flex-wrap items-center gap-3">
-          <p className="flex-1 text-sm text-bodyGray">
+          <p className="flex-1 text-sm text-bodyGray max-sm:basis-full">
             Machines are billed monthly in arrears. QuipTech accounts emails your invoice
             {terms.application.accountsEmail ? ` to ${terms.application.accountsEmail}` : ""} from Zoho each month, with{" "}
             {terms.termsDays} days to pay by bank transfer. No card is charged.

@@ -25,7 +25,7 @@ const MachinesPage = () => {
       topBar={
         <TopBar
           actions={
-            <Tag>
+            <Tag className="max-sm:hidden">
               Technician view <Icon name="chevd" className="h-3.5 w-3.5" />
             </Tag>
           }
@@ -35,9 +35,9 @@ const MachinesPage = () => {
       }
     >
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
-        <div className="flex items-center">
+        <div className="flex items-center max-md:flex-wrap max-md:gap-2">
           <h1 className="text-[22px] font-medium text-ink">Machines</h1>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 max-md:ml-0 max-md:flex-wrap">
             {can(PERMISSIONS.manageMachineLifecycle) && (
               <LinkButton href="/machines/transfers" variant="ghost">Transfers</LinkButton>
             )}
