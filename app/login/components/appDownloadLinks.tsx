@@ -2,7 +2,7 @@ import { Icon } from "@/components/icons/icon";
 import { ComingSoonButton } from "@/components/ui/comingSoonButton";
 import { OrDivider } from "@/components/auth/orDivider";
 
-const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=com.fieldmachine";
+const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=au.com.quiptechfield.field";
 
 export const AppDownloadLinks = () => (
   <>
