@@ -1,10 +1,11 @@
 # Remote support contract (Windows FIELD Machine app)
 
-The support-initiated backend and Portal flow uses migration `0139`. The
-operator-initiated backend flow uses migration `0140` and is documented in the
-[Windows handoff](windows-remote-session-handoff.md).
-Pairing, device tokens and the `/machine-app` socket are unchanged; see
-[tablet-disconnect-contract.md](tablet-disconnect-contract.md).
+The support-initiated backend and Portal flow uses migration `0139`, the
+operator-initiated flow migration `0140`
+([Windows handoff](windows-remote-session-handoff.md)), and FIELD ID access
+migration `0143` ([tablet access contract](tablet-access-contract.md): tokens,
+registration, removal and unattended sessions). Staging build `4f8984b`,
+deployed 26 November 2026.
 
 API: `https://staging-api.quiptechfield.com.au` (no `/api` prefix).
 Every tablet call uses `Authorization: Bearer <current deviceToken>`. A
@@ -12,9 +13,13 @@ rejected token is `401` with `code: "DEVICE_TOKEN_REVOKED"`, as today.
 
 ## How a session runs
 
-A tablet with a FIELD ID skips steps 2 and 3: see the
-[tablet access contract](tablet-access-contract.md). The steps below with
-Allow / Decline apply to tablets paired with a code.
+There are two kinds of session, told apart by `access`:
+
+- `unattended` (a Portal user connects to a tablet with a FIELD ID, giving its
+  password): `active` at once. **Skip steps 2 and 3.** Recording starts by
+  itself.
+- `prompt` (a tablet paired with a code, or a Request help from any tablet):
+  as below.
 
 1. A Portal user with `mc.remote` clicks **Connect to Remote Session** on the
    machine's **Machine app** tab. The Portal opens a small window and calls
@@ -49,6 +54,7 @@ Every remote endpoint (Portal and tablet) returns this shape:
   "deviceId": "…uuid…",
   "status": "requested",
   "initiatedBy": "portal",
+  "access": "prompt",
   "requester": { "name": "Sam Support" },
   "scope": { "view": true, "control": true, "record": true },
   "createdAt": "2026-11-19T04:10:00.000Z",
@@ -65,6 +71,8 @@ Every remote endpoint (Portal and tablet) returns this shape:
 }
 ```
 
+- `access`: `prompt` or `unattended`. An unattended session starts `active`,
+  and its `expiresAt` equals `createdAt`: ignore it.
 - `status`: `requested` → `active` | `declined` | `expired` | `cancelled`;
   `active` → `ended`. Only `requested` and `active` are open.
 - `endReason`: `declined`, `expired`, `cancelled` (Portal cancelled before an
@@ -78,7 +86,10 @@ Every remote endpoint (Portal and tablet) returns this shape:
 
 ## Tablet endpoints
 
-All need the device token. The machine must be active with Machine Control on,
+All need the device token. A non-UUID `{id}` is `400`; another tablet's
+session is `404`
+`{"code":"remote_session_not_found","message":"Remote session not found."}`.
+None are rate limited. The machine must be active with Machine Control on,
 otherwise `403 remote_support_unavailable_for_machine`.
 
 ### GET /mc/device/remote-sessions/current
@@ -112,9 +123,25 @@ viewing only. Response `200`: the session (`active` or `declined`).
 | Allow after Decline, or Decline after Allow | `409 remote_session_closed` |
 | Request past `expiresAt` | `410 remote_session_expired` |
 | Another tablet's session | `404 remote_session_not_found` |
+| A Request help session | `409 remote_session_claim_required` |
+| `allow` on an unattended session | `200`, unchanged |
+| `decline` on an unattended session | `409 remote_session_closed` |
 
 Retry on network failure or 5xx with the same body: it is idempotent. Stop
 on 4xx.
+
+### POST /mc/device/remote-sessions/help
+
+The operator asks for support.
+
+```json
+{ "requestId": "37655fcc-71ab-4387-a830-36552b35a52f", "control": false }
+```
+
+Both required; `requestId` is a UUID v4 and becomes the session ID. `200`: the
+session, `requested`, `initiatedBy: "tablet"`, expiring in 5 minutes. Retrying
+with the same body is safe. `409 remote_session_busy` if another session is
+open. Details in the [Windows handoff](windows-remote-session-handoff.md).
 
 ### POST /mc/device/remote-sessions/{id}/connection
 
@@ -179,7 +206,7 @@ about pairing and presence only. Remote support uses `remote:*`.
 | --- | --- |
 | `remote:requested` | A Portal user pressed Connect: show Allow/Decline |
 | `remote:help_requested` | The tablet operator requested help |
-| `remote:accepted` | The operator allowed or a support user claimed a tablet help request |
+| `remote:accepted` | The operator allowed, a support user claimed a help request, or an unattended session started |
 | `remote:declined` | The operator declined (or the tablet ended a waiting request) |
 | `remote:ended` | Ended for any reason, including expiry, cancel, inactivity and unpairing |
 | `remote:recording` | Recording status changed (`recording`, `completed`, `failed`) |
@@ -189,7 +216,7 @@ Payload:
 ```json
 {
   "sessionId": "…", "deviceId": "…", "machineId": "…",
-  "status": "requested", "reason": null,
+  "status": "requested", "access": "prompt", "reason": null,
   "requester": { "name": "Sam Support" },
   "expiresAt": "…", "startedAt": null, "endedAt": null,
   "scope": { "view": true, "control": true, "record": true },
@@ -262,7 +289,7 @@ screen. Map them to the real desktop coordinates and inject with
   completes it in S3 (`documents/{tenantId}/machines/{machineId}/remote-sessions/{YYYY-MM-DD}_{sessionId}/recording.webm`, with `transcript.json` beside it),
   then AWS Transcribe (en-AU) produces the transcript.
 - **Tablet's job:** show a clear **Recording** indicator whenever the session
-  is `active` and `scope.record` is `true`, from Allow until it ends.
+  is `active` and `scope.record` is `true`, from its start until it ends.
   `remote:recording` with `"recording": "failed"` means the copy could not be
   kept. The session still runs. Show "Recording failed" if you want, but
   don't end the session.
@@ -274,9 +301,10 @@ screen. Map them to the real desktop coordinates and inject with
 
 ### Starting, stopping and deleting (Portal)
 
-- Recording starts only when the viewer clicks **Start recording** (shown
-  once the tablet's screen appears, when the session allows recording). The
-  click also lets the browser record sound. A red frame and **REC** label
+- In a `prompt` session recording starts only when the viewer clicks **Start
+  recording** (shown once the tablet's screen appears, when the session allows
+  recording). In an `unattended` session it starts by itself once the screen
+  appears. A click may be needed before the browser records sound. A red frame and **REC** label
   show while it records.
 - **Pause recording** pauses it; **Resume recording** carries on in the
   same file. While the tablet isn't sharing its screen (no video track, or
@@ -284,7 +312,7 @@ screen. Map them to the real desktop coordinates and inject with
   picture is back, so no black stretch is recorded; Start pressed before
   the screen appears begins once it does. The one recording is saved
   (upload, complete, transcript) when the session ends, and the tablet then
-  gets `remote:recording` with `completed`. A session never started
+  gets `remote:recording` with `completed`. A session that never started
   recording ends with no recording (`failed`, shown as "No recording" in
   History).
 - Admins with `mc.remote_delete` (Owner, Organisation Admin; migration 0142)
@@ -300,7 +328,7 @@ screen. Map them to the real desktop coordinates and inject with
 
 1. Listen for `remote:*` on the existing socket. On start and reconnect, call
    `GET /mc/device/remote-sessions/current`.
-2. An Allow / Decline prompt (on top, focus-stealing, with a countdown to
+2. For `prompt` sessions the Portal started, an Allow / Decline prompt (on top, focus-stealing, with a countdown to
    `expiresAt`) showing the requester name, "Recording" and "Control" (if
    `scope.control`), and an option to allow view only (`allowControl: false`).
    Hide it on `remote:ended`, `remote:declined` or expiry.
@@ -341,7 +369,7 @@ recording, and the History entry and usage event.
 - Grant `transcribe:StartTranscriptionJob` and `transcribe:GetTranscriptionJob`,
   plus S3 multipart permissions (`s3:PutObject`, `s3:AbortMultipartUpload`,
   `s3:ListMultipartUploadParts`) on `documents/*`.
-- Apply migration `0139_mc_remote_sessions.sql`.
-- A paired test tablet and a Portal account with `mc.remote` (Owner or
+- Apply migrations through `0143_mc_tablet_access.sql` (done by the deploy).
+- A test tablet and a Portal account with `mc.remote` (Owner or
   Organisation Admin) on an organisation with Machine Control on, through
   the existing secure access process.

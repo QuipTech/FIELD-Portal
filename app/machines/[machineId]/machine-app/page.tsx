@@ -77,8 +77,8 @@ const MachineAppPage = () => {
             </Tag>
             <span className="text-sm text-bodyGray">Since {formatShortDateTime(device.pairedAt)}</span>
             {canManage && (
-              <PermissionButton permission={PERMISSIONS.manageMachineControlDevices} size="sm" variant="ghost" className="ml-auto" onClick={() => setIsDisconnecting(true)}>
-                Remove
+              <PermissionButton permission={PERMISSIONS.manageMachineControlDevices} size="sm" variant="danger" className="ml-auto" onClick={() => setIsDisconnecting(true)}>
+                Disconnect from this machine
               </PermissionButton>
             )}
           </div>
@@ -162,17 +162,19 @@ const MachineAppPage = () => {
       )}
       {isDisconnecting && (
         <ConfirmDialog
-          title="Remove tablet"
-          confirmLabel="Remove"
+          title="Disconnect tablet"
+          confirmLabel="Disconnect"
           onConfirm={async () => {
             await disconnectMachineAppRequest(machineId);
             connection.reload();
-            notify("Tablet removed");
+            notify("Tablet disconnected");
           }}
           onClose={() => setIsDisconnecting(false)}
-          toErrorMessage={(error) => toApiErrorMessage(error, "Couldn't remove the tablet. Please try again.")}
+          toErrorMessage={(error) => toApiErrorMessage(error, "Couldn't disconnect the tablet. Please try again.")}
         >
-          The tablet is taken off {label}. It keeps its FIELD ID and password, and can be added again with them.
+          {device?.fieldId
+            ? `The tablet is disconnected from ${label} and any open remote session ends. It keeps its FIELD ID and password, and can be added again with them.`
+            : `The tablet is disconnected from ${label} and any open remote session ends.`}
         </ConfirmDialog>
       )}
     </section>
