@@ -12,8 +12,8 @@ interface ThreadsRailProps {
 
 export const ThreadsRail = ({ threads, activeThreadId, isLoading, error, onSelect }: ThreadsRailProps) => {
   return (
-    <nav className="flex w-52 flex-none flex-col gap-0.5 overflow-y-auto border-r border-borderGray bg-surface p-3">
-      <span className="px-2.5 pb-2 pt-1 text-xs font-medium uppercase tracking-wide text-mutedGray">Threads</span>
+    <nav className="flex w-52 flex-none flex-col gap-0.5 overflow-y-auto border-r border-borderGray bg-surface p-3 max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-b max-md:border-r-0 max-md:p-2">
+      <span className="max-md:hidden px-2.5 pb-2 pt-1 text-xs font-medium uppercase tracking-wide text-mutedGray">Threads</span>
       {isLoading && threads.length === 0 && (
         <span className="flex items-center gap-2 px-2.5 py-2 text-sm text-mutedGray">
           <LoadingSpinner /> Loading…
@@ -31,7 +31,7 @@ export const ThreadsRail = ({ threads, activeThreadId, isLoading, error, onSelec
             type="button"
             onClick={() => onSelect(thread)}
             aria-current={isActive || undefined}
-            className={`flex items-start gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-[15px] ${
+            className={`flex items-start gap-2.5 max-md:max-w-[70%] max-md:flex-none rounded-lg px-2.5 py-2.5 text-left text-[15px] ${
               isActive ? "bg-primaryTint font-medium text-primaryHover" : "text-bodyGray hover:bg-fillGray"
             }`}
           >

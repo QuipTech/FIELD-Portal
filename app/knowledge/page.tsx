@@ -40,7 +40,7 @@ const KnowledgeSearchPage = ({ searchParams }: KnowledgeSearchPageProps) => {
         </TopBar>
       }
     >
-      <div className="m-4 flex min-w-0 flex-1 gap-3 overflow-hidden rounded-2xl border border-slate-200/80 bg-surface p-3">
+      <div className="m-4 flex min-w-0 flex-1 gap-3 overflow-hidden rounded-2xl border border-slate-200/80 bg-surface p-3 max-md:m-2 max-md:flex-col max-md:overflow-y-auto">
         <KnowledgeLibraryView initialFilters={initialFilters} />
       </div>
     </AppShell>

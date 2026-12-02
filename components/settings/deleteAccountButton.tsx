@@ -34,7 +34,7 @@ export const DeleteAccountButton = () => {
   };
 
   if (eligibility.data && !eligibility.data.canDelete) {
-    return <span className="max-w-[320px] text-right text-xs text-mutedGray">{eligibility.data.blockedReason}</span>;
+    return <span className="max-w-[320px] text-right max-sm:text-left text-xs text-mutedGray">{eligibility.data.blockedReason}</span>;
   }
 
   return (

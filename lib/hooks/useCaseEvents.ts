@@ -35,7 +35,8 @@ export const useCaseEvents = (handlers: CaseEventHandlers, caseNumber?: number) 
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    const socket = connectCaseSocket();
+    let isClosed = false;
+    const socket = connectCaseSocket(() => !isClosed);
     socketRef.current = socket;
     socket.on("connect", () => {
       setIsConnected(true);
@@ -56,6 +57,7 @@ export const useCaseEvents = (handlers: CaseEventHandlers, caseNumber?: number) 
       handlersRef.current.onNoteDeleted?.(event.caseNumber, event.noteId),
     );
     return () => {
+      isClosed = true;
       socket.disconnect();
       socketRef.current = null;
     };

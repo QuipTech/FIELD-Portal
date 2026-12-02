@@ -32,7 +32,7 @@ export const AdminCasesQueue = () => {
 
   return (
     <>
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-5 max-md:flex-wrap max-md:gap-2">
         <h1 className="text-[26px] font-medium text-ink">Support cases</h1>
         <span className="text-sm text-mutedGray">Cases raised by customers in the portal and mobile app</span>
         <Input
@@ -41,11 +41,11 @@ export const AdminCasesQueue = () => {
           aria-label="Search cases"
           value={filters.search}
           onChange={(event) => updateFilter("search", event.target.value)}
-          className="ml-auto w-[360px]"
+          className="ml-auto w-[360px] max-md:ml-0 max-md:w-full"
         />
       </div>
       <CaseQueueStats stats={stats.data} />
-      <div className="flex items-end gap-4">
+      <div className="flex items-end gap-4 max-md:flex-col max-md:items-stretch max-md:gap-2">
         <CaseQueueTabs
           value={filters.tab}
           stats={stats.data}

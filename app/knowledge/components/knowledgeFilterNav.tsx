@@ -22,7 +22,7 @@ const docTypeLinks: { value: KnowledgeDocumentType | ""; label: string; icon: Ic
   { value: "parts_book", label: "Parts books", icon: "layers" },
 ];
 
-const sectionLabelClasses = "px-2.5 pb-2 text-xs font-semibold uppercase tracking-wider text-indigo-300/70";
+const sectionLabelClasses = "max-md:hidden px-2.5 pb-2 text-xs font-semibold uppercase tracking-wider text-indigo-300/70";
 
 const NavButton = ({
   label,
@@ -39,7 +39,7 @@ const NavButton = ({
     type="button"
     onClick={onClick}
     aria-pressed={isActive}
-    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-[15px] transition-colors ${
+    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-[15px] transition-colors max-md:flex-none ${
       isActive ? "bg-white/15 font-medium text-white" : "text-indigo-200/80 hover:bg-white/10 hover:text-white"
     }`}
   >
@@ -52,7 +52,7 @@ export const KnowledgeFilterNav = ({ type, make, makes, onTypeChange, onMakeChan
   return (
     <nav
       aria-label="Knowledge filters"
-      className="flex w-[200px] flex-none flex-col gap-0.5 overflow-y-auto rounded-2xl bg-[#2D1B69] p-3"
+      className="flex w-[200px] flex-none flex-col gap-0.5 overflow-y-auto rounded-2xl bg-[#2D1B69] p-3 max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:p-2"
     >
       <span className={`pt-1 ${sectionLabelClasses}`}>Document type</span>
       {docTypeLinks.map((link) => (

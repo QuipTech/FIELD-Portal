@@ -47,7 +47,7 @@ export const AdminCaseSidePanel = ({
   const reporterName = item.reporter?.name ?? "Former user";
 
   return (
-    <aside className="flex w-[340px] flex-none flex-col overflow-y-auto rounded-tl-[18px] bg-gradient-to-b from-brandDeep to-[#221C52]">
+    <aside className="flex w-[340px] max-md:w-full max-md:overflow-visible flex-none flex-col overflow-y-auto rounded-tl-[18px] bg-gradient-to-b from-brandDeep to-[#221C52]">
       <PanelSection title="Customer">
         <div className="flex items-center gap-3">
           <Avatar initials={getInitials(reporterName)} imageSrc={item.reporter?.avatarUrl ?? undefined} size="md" />

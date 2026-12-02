@@ -65,6 +65,22 @@ export interface HistoryEntryRow {
   photos: PhotoRow[];
   // Live documents added with the entry, oldest first, also from json_agg.
   documents: MachineDocumentRow[];
+  // A 'remote_session' entry's session (migration 0139).
+  remote_session?: {
+    id: string;
+    requester_name: string;
+    started_at: string | null;
+    ended_at: string | null;
+    end_reason: string | null;
+    recording_status: string;
+    transcript_status: string;
+  } | null;
+  // A 'file_transfer' entry's send (mc_file_send, migration 0144).
+  file_transfer?: {
+    status: string;
+    error: string | null;
+    files: { name: string; sizeBytes: number }[];
+  } | null;
 }
 
 export interface GalleryPhotoRow extends PhotoRow {
@@ -91,4 +107,6 @@ export interface MachineDocumentListRow extends MachineDocumentRow {
   uploader_last_name: string | null;
   // An uploader in another organisation, whose people the reader can't see.
   uploader_organisation_name: string | null;
+  // Sent from the machine's paired tablet (Send to Portal).
+  from_tablet: boolean;
 }

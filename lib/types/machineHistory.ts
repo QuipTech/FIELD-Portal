@@ -2,8 +2,10 @@ import type { UploadedFile } from "./uploadedFile";
 import type { LifecycleState } from "./machineLifecycle";
 import type { MachineSharing } from "./machineGroup";
 import type { MachineDocumentFile } from "./machineDocument";
+import type { RemoteSessionSummary } from "./remoteSession";
+import type { FileTransferSummary } from "./tabletFiles";
 
-export type LiveHistoryEntryType = "service" | "repair" | "inspection" | "fault" | "note";
+export type LiveHistoryEntryType = "service" | "repair" | "inspection" | "fault" | "note" | "remote_session" | "file_transfer";
 
 export interface MachineSummary {
   id: string;
@@ -67,6 +69,10 @@ export interface LiveHistoryEntry {
   photos: MachinePhoto[];
   // Missing from older backends, which had no machine documents.
   documents?: MachineDocumentFile[];
+  // A "remote_session" entry's session; missing from older backends.
+  remoteSession?: RemoteSessionSummary | null;
+  // A "file_transfer" entry's send; missing from older backends.
+  fileTransfer?: FileTransferSummary | null;
 }
 
 export interface MachinePhotoUploadResponse {

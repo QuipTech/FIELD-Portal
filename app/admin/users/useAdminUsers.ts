@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { getAccessToken } from "@/lib/auth/authSession";
+import { useAccessToken } from "@/lib/auth/useAccessToken";
 import { listAdminUsersRequest } from "@/lib/api/adminUsersApi";
 import { toApiErrorMessage } from "@/lib/api/apiErrorMessage";
 import type { AdminUser } from "@/lib/types/adminUser";
@@ -15,7 +15,7 @@ const FALLBACK_ERROR_MESSAGE = "Couldn't load users. Please try again.";
 export const useAdminUsers = (search: string, role: string, page: number) => {
   const [result, setResult] = useState<{ token: string; users: AdminUser[]; error?: string } | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
-  const accessToken = getAccessToken();
+  const accessToken = useAccessToken();
 
   useEffect(() => {
     setResult(null);
@@ -56,7 +56,7 @@ export const useAdminUsers = (search: string, role: string, page: number) => {
     setResult(null);
     setReloadCount((count) => count + 1);
   };
-  const errorMessage = !accessToken ? SIGNED_OUT_MESSAGE : currentResult?.error ?? null;
+  const errorMessage = accessToken === null ? SIGNED_OUT_MESSAGE : currentResult?.error ?? null;
   const start = (page - 1) * USERS_PAGE_SIZE;
   return {
     users: filteredUsers.slice(start, start + USERS_PAGE_SIZE),

@@ -70,6 +70,28 @@ export interface HistoryEntry {
   downtimeHours: number | null;
   photos: MachinePhoto[];
   documents: MachineDocumentFile[];
+  // Set on a 'remote_session' entry. Playback and the transcript come from
+  // /machines/:machineId/remote-sessions/:id/recording and /transcript.
+  remoteSession: RemoteSessionSummary | null;
+  // Set on a 'file_transfer' entry: files sent to the machine's tablet.
+  fileTransfer: FileTransferSummary | null;
+}
+
+export interface FileTransferSummary {
+  status: string;
+  error: string | null;
+  files: { name: string; sizeBytes: number }[];
+}
+
+export interface RemoteSessionSummary {
+  id: string;
+  requesterName: string;
+  startedAt: string | null;
+  endedAt: string | null;
+  durationSeconds: number | null;
+  endReason: string | null;
+  recordingStatus: string;
+  transcriptStatus: string;
 }
 
 export interface MachineDocumentFile {
@@ -93,6 +115,8 @@ export interface MachineDocument extends MachineDocumentFile {
   uploadedByName: string | null;
   // The owning organisation can delete any file; a share only its own uploads.
   canDelete: boolean;
+  // Sent from the machine's paired tablet (Send to Portal).
+  fromTablet: boolean;
 }
 
 export interface GalleryPhoto {

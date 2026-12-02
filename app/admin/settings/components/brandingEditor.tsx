@@ -58,7 +58,7 @@ export const BrandingEditor = ({ branding, saveBranding, uploadLogo, removeLogo 
             maxLength={200}
           />
         </label>
-        <div className="flex gap-3.5">
+        <div className="flex gap-3.5 max-sm:flex-col">
           <ColorField
             label="Primary color"
             value={form.primaryColor ?? ""}

@@ -26,7 +26,7 @@ export const AdminOverviewView = () => {
 
   return (
     <>
-      <div className="flex items-baseline">
+      <div className="flex items-baseline max-md:flex-wrap max-md:gap-2">
         <h1 className="text-[22px] font-medium text-ink">Overview</h1>
         {data && <span className="ml-auto text-xs text-mutedGray">{describeScope(data)}</span>}
       </div>

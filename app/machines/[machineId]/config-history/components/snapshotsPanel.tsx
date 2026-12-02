@@ -75,7 +75,7 @@ export const SnapshotsPanel = (props: SnapshotsPanelProps) => {
   };
 
   return (
-    <section className="flex min-w-[320px] flex-[1.05] flex-col gap-2.5">
+    <section className="flex min-w-[320px] max-md:min-w-0 max-md:basis-full flex-[1.05] flex-col gap-2.5">
       <div className="flex items-center gap-2">
         <h2 className="text-base font-medium text-ink">Snapshots</h2>
         <span className="text-xs text-mutedGray">Select two to compare</span>

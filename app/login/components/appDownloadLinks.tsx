@@ -2,6 +2,8 @@ import { Icon } from "@/components/icons/icon";
 import { ComingSoonButton } from "@/components/ui/comingSoonButton";
 import { OrDivider } from "@/components/auth/orDivider";
 
+const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=au.com.quiptechfield.field";
+
 export const AppDownloadLinks = () => (
   <>
     <OrDivider label="or get the app" />
@@ -16,8 +18,11 @@ export const AppDownloadLinks = () => (
           <span className="text-[15px] font-medium leading-tight">App Store</span>
         </div>
       </ComingSoonButton>
-      <ComingSoonButton
-        label="Get it on Google Play"
+      <a
+        href={GOOGLE_PLAY_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Get it on Google Play"
         className="flex items-center gap-2.5 rounded-lg bg-inkStatic px-3.5 py-2 text-white"
       >
         <Icon name="play" className="fill-white stroke-none" />
@@ -25,7 +30,7 @@ export const AppDownloadLinks = () => (
           <span className="text-[9px] leading-tight opacity-75">GET IT ON</span>
           <span className="text-[15px] font-medium leading-tight">Google Play</span>
         </div>
-      </ComingSoonButton>
+      </a>
     </div>
   </>
 );

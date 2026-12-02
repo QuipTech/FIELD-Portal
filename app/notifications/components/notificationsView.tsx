@@ -37,7 +37,7 @@ export const NotificationsView = () => {
       }
     >
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 max-md:flex-wrap max-md:gap-2">
           <h1 className="text-[22px] font-medium text-ink">Notifications</h1>
           <div className="ml-2 flex gap-1.5">
             {FILTERS.map((option) => (

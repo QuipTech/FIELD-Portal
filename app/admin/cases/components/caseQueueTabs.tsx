@@ -23,7 +23,7 @@ interface CaseQueueTabsProps {
 
 // "Unassigned · 3", "Assigned to me · 5", "All open · 15", "Resolved".
 export const CaseQueueTabs = ({ value, stats, isAdmin, onChange }: CaseQueueTabsProps) => (
-  <div role="tablist" aria-label="Support cases" className="flex flex-1 gap-6 border-b border-borderGray">
+  <div role="tablist" aria-label="Support cases" className="flex flex-1 gap-6 border-b border-borderGray max-md:flex-none max-md:overflow-x-auto max-md:whitespace-nowrap">
     {TABS.filter((tab) => isAdmin || !tab.isAdminOnly).map((tab) => {
       const isActive = tab.value === value;
       const count = stats && tab.count ? ` · ${tab.count(stats)}` : "";

@@ -29,7 +29,7 @@ const AuthCallbackPage = () => {
             className="h-10 w-auto dark:brightness-0 dark:invert"
           />
           {signInError ? (
-            <div className="flex w-[296px] flex-col gap-3.5">
+            <div className="flex w-[296px] max-w-full flex-col gap-3.5">
               <span className="text-center text-xs text-danger">{signInError}</span>
               <Button variant="primary" className="h-11 w-full" onClick={handleBackToSignIn}>
                 Back to sign in
