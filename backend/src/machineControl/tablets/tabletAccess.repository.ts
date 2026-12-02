@@ -39,12 +39,12 @@ const KNOWN_ERRORS: Record<string, () => Error> = {
     new ConflictException({
       code: 'tablet_assigned',
       message:
-        'This tablet is already on another machine. Remove it there first.',
+        'This tablet is already on another machine. Disconnect it there first.',
     }),
   machine_has_tablet: () =>
     new ConflictException({
       code: 'machine_has_tablet',
-      message: 'This machine already has a tablet. Remove it first.',
+      message: 'This machine already has a tablet. Disconnect it first.',
     }),
   tablet_device_token_invalid: () =>
     new ForbiddenException({
