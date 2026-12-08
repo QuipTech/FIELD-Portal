@@ -12,6 +12,7 @@ export interface MachineTransfer {
   toOrganisation: { id: string; name: string };
   status: TransferStatus;
   reason: string;
+  moveAllData: boolean;
   requestedAt: string;
   decidedAt: string | null;
   decisionNote: string | null;
@@ -25,6 +26,7 @@ export const toMachineTransfer = (row: TransferRow): MachineTransfer => ({
   toOrganisation: { id: row.to_tenant_id, name: row.to_tenant_name },
   status: row.status,
   reason: row.reason,
+  moveAllData: row.move_all_data,
   requestedAt: row.requested_at.toISOString(),
   decidedAt: row.decided_at?.toISOString() ?? null,
   decisionNote: row.decision_note,

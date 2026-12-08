@@ -26,7 +26,7 @@ const DECISION_COPY = {
   approve: {
     title: "Approve transfer",
     confirm: "Approve and receive machine",
-    body: "The machine and its components and configuration move to your organisation as registered: free until you activate it. The seller's history, work orders, photos and notes stay with them.",
+    body: "The machine moves to your organisation and stays active, free of charge, until the end of this month. Keep it active from its page, or it goes inactive on the 1st.",
   },
   reject: { title: "Reject transfer", confirm: "Reject", body: "The machine stays with the seller." },
   cancel: { title: "Cancel transfer request", confirm: "Cancel request", body: "The machine stays with you and keeps billing as it is." },
@@ -78,6 +78,7 @@ export const TransfersView = () => {
             </span>
             <span className="text-sm text-bodyGray">
               {direction === "incoming" ? `From ${transfer.fromOrganisation.name}` : `To ${transfer.toOrganisation.name}`} · Serial {transfer.machine.serialNumber} · {transfer.reason}
+              {transfer.moveAllData && " · All data"}
             </span>
             {transfer.decisionNote && <span className="text-xs text-mutedGray">Note: {transfer.decisionNote}</span>}
           </div>
@@ -109,6 +110,13 @@ export const TransfersView = () => {
         >
           <div className="flex flex-col gap-3">
             <p>{DECISION_COPY[deciding.decision].body}</p>
+            {deciding.decision === "approve" && (
+              <p>
+                {deciding.transfer.moveAllData
+                  ? "All its data comes with it: plant ID, site, history, photos, documents and support cases."
+                  : "Its components and configuration come with it. The seller's history, photos, documents and support cases stay with them."}
+              </p>
+            )}
             <label className="flex flex-col gap-1 text-sm text-ink">
               Note (optional)
               <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} className="h-10 rounded-lg border border-borderGrayStrong bg-surface px-3 text-[15px] text-ink outline-none" />

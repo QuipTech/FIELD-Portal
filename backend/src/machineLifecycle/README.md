@@ -18,6 +18,7 @@ machineLifecycle/
 ├── lifecycleTransitions.ts        ← pure: states, the 5 transitions, billing days, available actions
 ├── machineLifecycle.service.ts    ← activate/deactivate/archive/reactivate, bulk, lifecycle history
 ├── machineLifecycle.controller.ts ← /machines/:id/lifecycle, /machines/lifecycle/bulk, /machines/:id/custody, deletion
+├── machineCarryOver.service.ts    ← keep a received machine active; end the cover (hourly worker)
 ├── machineDeletionRules.ts        ← pure: when a machine may be deleted, and its days-used final charge
 ├── machineDeletion.service.ts     ← GET /machines/:id/deletion-check, POST …/final-charge, DELETE /machines/:id (soft delete, audited)
 ├── machineActivations.repository.ts ← peak-rule count, billing.apply_machine_transition()
@@ -81,8 +82,18 @@ Part of the API (`npm run start:dev` from `backend/`). Tests:
   payment counts before its webhook arrives. Annual plans wait for the month-end run; Enterprise
   and internal plans have no machine charge. Deleting disconnects its machine app
   and frees its serial to register again; intervals and invoices stay.
-- Transfer approval (which moves the machine's records) is not built yet:
-  the list of records that move and stay needs sign-off first.
+- A transfer ends the seller's billing on the first day of next month. The
+  machine arrives active until that day (`machines.active_until`, no
+  activation interval, so the buyer isn't billed). `POST
+  /machines/:id/keep-active` starts the buyer's billing from that day;
+  otherwise `machineCarryOver.worker.ts` takes it out of active (migration
+  0145).
+- A sale moves the machine, systems, components and configuration. With
+  `moveAllData` (a machine set up in the wrong organisation) its numbers,
+  site, history, photos, documents, resolutions and support cases move too.
+  AI conversations never move. Files keep their original storage keys, so
+  deleting a moved one hides it but leaves the stored file.
+- Either way the machine's tablet is disconnected and released.
 
 ## Environment variables required
 

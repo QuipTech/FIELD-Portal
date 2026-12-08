@@ -14,7 +14,7 @@ describe("machine transfers", () => {
       {
         id: "tr1", machineId: "m1", machine: { label: "HT-220", serialNumber: "SN1", manufacturer: "CAT", model: "793F" },
         fromOrganisation: { id: "o1", name: "Red Edge" }, toOrganisation: { id: "o2", name: "Pit Crew" },
-        status: "requested", reason: "Sold", requestedAt: "2026-10-20T00:00:00Z", decidedAt: null, decisionNote: null,
+        status: "requested", reason: "Sold", moveAllData: false, requestedAt: "2026-10-20T00:00:00Z", decidedAt: null, decisionNote: null,
       },
     ]);
     vi.mocked(decideTransferRequest).mockResolvedValue({} as never);

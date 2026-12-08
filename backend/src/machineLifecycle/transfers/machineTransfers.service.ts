@@ -43,7 +43,11 @@ export class MachineTransfersService {
   requestTransfer = async (
     actor: AuthenticatedUser,
     machineId: string,
-    params: { receivingOrganisationSlug: string; reason: string },
+    params: {
+      receivingOrganisationSlug: string;
+      reason: string;
+      moveAllData?: boolean;
+    },
   ): Promise<MachineTransfer> => {
     const { machine, fleetMachine } = await this.databaseService.withActor(
       actor,
@@ -77,6 +81,7 @@ export class MachineTransfersService {
               model: fleetMachine.model_name,
             },
             requestedBy: actor.userId,
+            moveAllData: params.moveAllData ?? false,
           });
           await recordBillingAudit(client, actor, {
             action: 'create',
@@ -86,7 +91,7 @@ export class MachineTransfersService {
             from: { organisationId: actor.tenantId },
             to: { organisationId: receiving.id, status: 'requested' },
             reason: params.reason,
-            metadata: { machineId },
+            metadata: { machineId, moveAllData: params.moveAllData ?? false },
           });
           return id;
         },

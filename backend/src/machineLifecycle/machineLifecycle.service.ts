@@ -49,6 +49,7 @@ const FINAL_CHARGE_MESSAGE =
   "This machine has a final charge for this month, so it can't be activated until next month.";
 
 const BECOMES_ACTIVE: LifecycleAction[] = ['activate', 'reactivate'];
+const FALLBACK_TIMEZONE = 'Australia/Brisbane';
 
 @Injectable()
 export class MachineLifecycleService {
@@ -81,6 +82,7 @@ export class MachineLifecycleService {
         lifecycleState: state,
         availableActions: listAvailableActions(state, canManage),
         canRequestTransfer: canRequestTransfer(state, canManage),
+        activeUntil: machine.active_until ?? null,
         events: events.map((event) => ({
           id: event.id,
           fromState: event.from_state,
@@ -110,7 +112,14 @@ export class MachineLifecycleService {
       findVisibleLifecycleMachine(client, actor, machineId),
     );
     if (!machine) throw new NotFoundException(MACHINE_NOT_FOUND_MESSAGE);
-    if (!machine.billing_account_id || !machine.timezone)
+    // A received machine can be deactivated or archived before its new
+    // organisation has ever set up billing.
+    const needsBillingAccount =
+      BECOMES_ACTIVE.includes(action) || !machine.active_until;
+    if (
+      needsBillingAccount &&
+      (!machine.billing_account_id || !machine.timezone)
+    )
       throw new ConflictException(NO_BILLING_ACCOUNT_MESSAGE);
     if (machine.suspended_at && BECOMES_ACTIVE.includes(action))
       throw new ForbiddenException(SUSPENDED_MESSAGE);
@@ -119,7 +128,7 @@ export class MachineLifecycleService {
       throw new ConflictException(SELL_BY_TRANSFER_MESSAGE);
 
     const current = toLifecycleState(machine.lifecycle_state);
-    const today = toBillingDay(now, machine.timezone);
+    const today = toBillingDay(now, machine.timezone ?? FALLBACK_TIMEZONE);
     // It has paid for this month by the day and left the peak: counting it
     // again would bill the same month twice.
     if (

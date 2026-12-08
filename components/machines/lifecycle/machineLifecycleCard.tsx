@@ -8,6 +8,7 @@ import { PERMISSIONS } from "@/lib/auth/permissionCodes";
 import { useApiResource } from "@/lib/hooks/useApiResource";
 import { getMachineLifecycleRequest } from "@/lib/api/machineLifecycleApi";
 import type { LifecycleChangeResult, LifecycleState } from "@/lib/types/machineLifecycle";
+import { CarryOverNotice } from "./carryOverNotice";
 import { DeleteMachineSection } from "./deleteMachineSection";
 import { LifecycleActionDialog } from "./lifecycleActionDialog";
 import { TransferRequestDialog } from "./transferRequestDialog";
@@ -56,6 +57,9 @@ export const MachineLifecycleCard = ({ machineId, machineLabel, lifecycleState, 
         </div>
       </div>
       {notice && <p role="status" className="text-sm text-bodyGray">{notice}</p>}
+      {lifecycle.data?.activeUntil && (
+        <CarryOverNotice machineId={machineId} machineLabel={machineLabel} activeUntil={lifecycle.data.activeUntil} onKept={lifecycle.reload} />
+      )}
       {lifecycle.error && <p className="text-sm text-danger">{lifecycle.error}</p>}
       {lifecycle.data && lifecycle.data.events.length > 0 && (
         <ol className="flex flex-col gap-1.5 text-sm">

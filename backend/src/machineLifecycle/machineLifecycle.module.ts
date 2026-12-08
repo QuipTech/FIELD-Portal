@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { BillingModule } from '../billing/billing.module';
+import { MachineCarryOverService } from './machineCarryOver.service';
+import { MachineCarryOverWorker } from './machineCarryOver.worker';
 import { EnterpriseThresholdService } from './enterpriseThreshold.service';
 import { MachineLifecycleController } from './machineLifecycle.controller';
 import { MachineDeletionService } from './machineDeletion.service';
@@ -18,6 +20,8 @@ import { MachineTransfersService } from './transfers/machineTransfers.service';
   providers: [
     MachineLifecycleService,
     MachineDeletionService,
+    MachineCarryOverService,
+    MachineCarryOverWorker,
     MachineTransfersService,
     MachineTransferApprovalService,
     EnterpriseThresholdService,

@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsIn,
   IsNotEmpty,
   IsOptional,
@@ -26,6 +27,12 @@ export class RequestTransferDto {
   @IsNotEmpty()
   @MaxLength(MAX_TEXT_LENGTH)
   reason: string;
+
+  // For a machine set up in the wrong organisation: its numbers, site,
+  // history, photos, documents and support cases move with it.
+  @IsOptional()
+  @IsBoolean()
+  moveAllData?: boolean;
 }
 
 export class TransferDecisionDto {
