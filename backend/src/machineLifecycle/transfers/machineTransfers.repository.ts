@@ -21,6 +21,7 @@ export interface TransferRow {
   to_tenant_name: string;
   status: TransferStatus;
   reason: string;
+  move_all_data: boolean;
   machine_summary: MachineSummary;
   requested_at: Date;
   decided_at: Date | null;
@@ -30,6 +31,7 @@ export interface TransferRow {
 const TRANSFER_SELECT = `
   SELECT t.id, t.machine_id, t.from_tenant_id, ft.name AS from_tenant_name,
          t.to_tenant_id, tt.name AS to_tenant_name, t.status, t.reason,
+         t.move_all_data,
          t.machine_summary, t.requested_at, t.decided_at, t.decision_note
   FROM billing.machine_transfers t
   JOIN tenants ft ON ft.id = t.from_tenant_id
@@ -86,12 +88,14 @@ export const insertTransfer = async (
     reason: string;
     machineSummary: MachineSummary;
     requestedBy: string;
+    moveAllData: boolean;
   },
 ): Promise<string> => {
   const result = await client.query<{ id: string }>(
     `INSERT INTO billing.machine_transfers
-       (machine_id, from_tenant_id, to_tenant_id, reason, machine_summary, requested_by)
-     VALUES ($1, $2, $3, $4, $5, $6)
+       (machine_id, from_tenant_id, to_tenant_id, reason, machine_summary, requested_by,
+        move_all_data)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING id`,
     [
       params.machineId,
@@ -100,6 +104,7 @@ export const insertTransfer = async (
       params.reason,
       params.machineSummary,
       params.requestedBy,
+      params.moveAllData,
     ],
   );
   return result.rows[0].id;

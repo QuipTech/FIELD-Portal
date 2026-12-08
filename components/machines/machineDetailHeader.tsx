@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons/icon";
+import { LinkButton } from "@/components/ui/linkButton";
+import { TopBar } from "@/components/shell/topBar";
 import { PermissionButton } from "@/components/auth/permissionButton";
 import { PERMISSIONS } from "@/lib/auth/permissionCodes";
 import { buildAssistantHref } from "@/lib/machineDetail/assistantHref";
@@ -15,30 +16,32 @@ interface MachineDetailHeaderProps {
   onStatusChange: (status: OperatingStatus) => Promise<void>;
 }
 
+// The app's top bar (notifications, theme, account menu) with the way back
+// to the list and this machine's actions.
 export const MachineDetailHeader = ({ machine, onStatusChange }: MachineDetailHeaderProps) => {
   const router = useRouter();
 
   return (
-    <div className="flex h-14 flex-none items-center gap-2.5 border-b border-borderGray bg-surface px-4 max-md:h-auto max-md:flex-wrap max-md:px-2 max-md:py-2">
-      <Link href="/machines" className="text-[15px] text-bodyGray hover:text-ink">
-        Machines
-      </Link>
-      <Icon name="chevr" className="stroke-mutedGray" />
-      <span className="truncate text-[15px] font-medium text-ink">
+    <TopBar
+      actions={
+        <>
+          {/* A shared machine's status is its owner's to set. */}
+          {!machine.isShared && <MachineStatusSelect status={machine.status} onChange={onStatusChange} />}
+          <PermissionButton
+            permission={PERMISSIONS.useAiAssistant}
+            variant="primary"
+            onClick={() => router.push(buildAssistantHref(machine.id))}
+          >
+            <Icon name="spark" />
+            Ask AI about this
+          </PermissionButton>
+        </>
+      }
+    >
+      <LinkButton href="/machines" variant="ghost">Back</LinkButton>
+      <span className="min-w-0 truncate text-[15px] font-medium text-ink max-sm:flex-1">
         {machine.manufacturer} {machine.model} · {machine.assetId}
       </span>
-      <div className="ml-auto flex flex-none items-center gap-2.5 max-sm:w-full max-sm:justify-end">
-        {/* A shared machine's status is its owner's to set. */}
-        {!machine.isShared && <MachineStatusSelect status={machine.status} onChange={onStatusChange} />}
-        <PermissionButton
-          permission={PERMISSIONS.useAiAssistant}
-          variant="primary"
-          onClick={() => router.push(buildAssistantHref(machine.id))}
-        >
-          <Icon name="spark" />
-          Ask AI about this
-        </PermissionButton>
-      </div>
-    </div>
+    </TopBar>
   );
 };

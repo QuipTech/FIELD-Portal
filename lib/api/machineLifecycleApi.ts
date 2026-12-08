@@ -75,12 +75,19 @@ export const applyBulkLifecycleActionRequest = (
 export const requestTransferRequest = (
   accessToken: string,
   machineId: string,
-  input: { receivingOrganisationSlug: string; reason: string },
+  input: { receivingOrganisationSlug: string; reason: string; moveAllData: boolean },
 ) =>
   apiRequest<MachineTransfer>(`/machines/${machineId}/transfers`, {
     method: "POST",
     headers: authorizationHeader(accessToken),
     body: JSON.stringify(input),
+  });
+
+// A received machine: bill your organisation from the day its cover ends.
+export const keepMachineActiveRequest = (accessToken: string, machineId: string) =>
+  apiRequest<{ machineId: string; billedFrom: string }>(`/machines/${machineId}/keep-active`, {
+    method: "POST",
+    headers: authorizationHeader(accessToken),
   });
 
 export const listTransfersRequest = (accessToken: string, direction: "incoming" | "outgoing") =>
