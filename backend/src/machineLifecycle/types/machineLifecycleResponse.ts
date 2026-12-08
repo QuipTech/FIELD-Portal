@@ -32,5 +32,7 @@ export interface MachineLifecycle {
   lifecycleState: LifecycleState;
   availableActions: LifecycleAction[];
   canRequestTransfer: boolean;
+  // Received by transfer and not yet kept: it leaves active on this day.
+  activeUntil: string | null;
   events: LifecycleEvent[];
 }

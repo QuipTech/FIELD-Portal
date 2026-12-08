@@ -28,6 +28,7 @@ import {
   REQUEST_SOURCE_HEADER,
 } from '../common/requestSource/requestSource';
 import { MACHINE_LIFECYCLE_PERMISSION } from './lifecycleTransitions';
+import { MachineCarryOverService } from './machineCarryOver.service';
 import { MachineDeletionService } from './machineDeletion.service';
 import { MachineLifecycleService } from './machineLifecycle.service';
 import { ActivationQuoteService } from './activationQuote.service';
@@ -48,6 +49,7 @@ export class MachineLifecycleController {
     private readonly activationQuoteService: ActivationQuoteService,
     private readonly deletionService: MachineDeletionService,
     private readonly promoCodes: PromoCodesService,
+    private readonly carryOverService: MachineCarryOverService,
   ) {}
 
   // Promo codes in the Activate dialog, for whoever can activate machines
@@ -129,6 +131,17 @@ export class MachineLifecycleController {
       dto.action,
       dto.reason ?? null,
     );
+  }
+
+  // A received machine: bill this organisation from the day its cover ends.
+  @Post(':machineId/keep-active')
+  @HttpCode(200)
+  @RequirePermissions(MACHINE_LIFECYCLE_PERMISSION)
+  keepActive(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Param('machineId', ParseUUIDPipe) machineId: string,
+  ) {
+    return this.carryOverService.keepActive(actor, machineId);
   }
 
   // Whether it can be deleted yet, and what's in the way.

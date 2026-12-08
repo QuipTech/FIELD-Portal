@@ -222,6 +222,14 @@ VIN/PIN/serials are searchable identifiers, never keys.
                                                  recorded
   --------------------------------------------------------------------------
 
+**Transferred machines.** The previous owner pays for the month of the
+transfer. The machine stays active for the receiving organisation until
+that month ends, at no charge to them; they are billed from the next month
+only if they keep it active, otherwise it returns to Registered. When the
+sender chooses *Move all machine data* (a machine set up in the wrong
+organisation), its plant numbers, site, history, photos, documents and
+support cases move too. Its tablet is disconnected on every transfer.
+
 Every transition writes an audit entry: actor, time, from-state,
 to-state and reason. Two machines are never merged automatically; an
 identifier correction is an audited edit.

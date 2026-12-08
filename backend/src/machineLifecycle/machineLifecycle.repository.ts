@@ -10,6 +10,8 @@ export interface LifecycleMachineRow {
   billing_account_id: string | null;
   timezone: string | null;
   suspended_at: Date | null;
+  // Set while a received machine runs on the previous owner's paid month.
+  active_until: string | null;
 }
 
 export interface LifecycleEventRow {
@@ -33,7 +35,7 @@ export const findLifecycleMachine = async (
 ): Promise<LifecycleMachineRow | undefined> => {
   const result = await client.query<LifecycleMachineRow>(
     `SELECT m.id, m.lifecycle_state, a.id AS billing_account_id, a.timezone,
-            a.suspended_at
+            a.suspended_at, m.active_until::text AS active_until
      FROM machines m
      LEFT JOIN billing.billing_accounts a
        ON a.id = current_billing_account_id() AND a.deleted_at IS NULL

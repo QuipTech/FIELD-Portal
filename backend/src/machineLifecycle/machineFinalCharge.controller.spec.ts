@@ -1,4 +1,5 @@
 import { MachineLifecycleController } from './machineLifecycle.controller';
+import { MachineCarryOverService } from './machineCarryOver.service';
 import { MachineDeletionService } from './machineDeletion.service';
 import { MachineLifecycleService } from './machineLifecycle.service';
 import { MachineTransfersService } from './transfers/machineTransfers.service';
@@ -23,6 +24,7 @@ const setup = () => {
     {} as ActivationQuoteService,
     deletion as unknown as MachineDeletionService,
     promoCodes as unknown as PromoCodesService,
+    {} as MachineCarryOverService,
   );
   return { controller, deletion, promoCodes };
 };

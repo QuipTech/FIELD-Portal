@@ -24,8 +24,9 @@ const SERIAL_ALREADY_REGISTERED_MESSAGE =
   'Your organisation already has a machine with this serial number. Remove or correct it, then approve again.';
 
 // The receiving organisation approves (billing spec section 4): the seller's
-// charge stops from the first day of next month and the machine arrives
-// registered, so the buyer is billed only once they activate it.
+// charge stops from the first day of next month. The machine arrives active
+// until that day without billing the buyer, who keeps it from then or lets
+// it go inactive (machineCarryOver.service).
 @Injectable()
 export class MachineTransferApprovalService {
   constructor(

@@ -60,6 +60,8 @@ export interface MachineLifecycle {
   lifecycleState: LifecycleState;
   availableActions: LifecycleAction[];
   canRequestTransfer: boolean;
+  // Received by transfer and not yet kept: it goes inactive on this day (YYYY-MM-DD).
+  activeUntil: string | null;
   events: LifecycleEvent[];
 }
 
@@ -133,6 +135,8 @@ export interface MachineTransfer {
   toOrganisation: { id: string; name: string };
   status: TransferStatus;
   reason: string;
+  // The numbers, site, history, photos, documents and support cases move too.
+  moveAllData: boolean;
   requestedAt: string;
   decidedAt: string | null;
   decisionNote: string | null;
