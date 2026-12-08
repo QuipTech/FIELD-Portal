@@ -8,9 +8,9 @@ const machine = { label: "ABC-01" };
 const image = () => screen.getByRole("img") as HTMLImageElement;
 
 describe("a machine row's photos", () => {
-  it("shows a placeholder without photos", () => {
+  it("shows our logo without photos", () => {
     const { container } = render(<MachineRowPhotos machine={{ ...machine, photoUrl: null, photoUrls: [] }} />);
-    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("img")?.getAttribute("src")).toContain("quiptechFieldLogo");
     expect(screen.queryByRole("button")).toBeNull();
   });
 
@@ -45,9 +45,9 @@ describe("a machine row's photos", () => {
     expect(onRowClick).not.toHaveBeenCalled();
   });
 
-  it("falls back to the placeholder when a photo won't load", () => {
+  it("falls back to the logo when a photo won't load", () => {
     const { container } = render(<MachineRowPhotos machine={{ ...machine, photoUrl: "https://signed/a.heic" }} />);
     fireEvent.error(image());
-    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("img")?.getAttribute("src")).toContain("quiptechFieldLogo");
   });
 });

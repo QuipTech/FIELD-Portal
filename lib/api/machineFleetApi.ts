@@ -21,9 +21,11 @@ export const EMPTY_MACHINE_FILTERS: MachineFleetFilters = {
 };
 
 export const MACHINES_PAGE_SIZE = 25;
+// The API accepts up to 100.
+export const MACHINES_PAGE_SIZE_OPTIONS = [25, 50, 100];
 
-const toQueryString = (filters: MachineFleetFilters, search: string, page: number): string => {
-  const params = new URLSearchParams({ page: String(page), pageSize: String(MACHINES_PAGE_SIZE) });
+const toQueryString = (filters: MachineFleetFilters, search: string, page: number, pageSize: number): string => {
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   const { group, ...otherFilters } = filters;
   Object.entries(otherFilters).forEach(([key, value]) => value && params.set(key, value));
   if (group) params.set("groupId", group);
@@ -31,8 +33,14 @@ const toQueryString = (filters: MachineFleetFilters, search: string, page: numbe
   return params.toString();
 };
 
-export const listMachinesRequest = (accessToken: string, filters: MachineFleetFilters, search: string, page = 1) =>
-  apiRequest<MachineFleetList>(`/machines?${toQueryString(filters, search, page)}`, {
+export const listMachinesRequest = (
+  accessToken: string,
+  filters: MachineFleetFilters,
+  search: string,
+  page = 1,
+  pageSize = MACHINES_PAGE_SIZE,
+) =>
+  apiRequest<MachineFleetList>(`/machines?${toQueryString(filters, search, page, pageSize)}`, {
     headers: authorizationHeader(accessToken),
   });
 

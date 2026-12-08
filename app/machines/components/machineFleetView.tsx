@@ -2,6 +2,7 @@
 
 import { LoadingSpinner } from "@/components/ui/loadingSpinner";
 import { Pagination } from "@/components/ui/pagination";
+import { MACHINES_PAGE_SIZE_OPTIONS } from "@/lib/api/machineFleetApi";
 import { useMyMachineAccess } from "@/lib/hooks/useMyMachineAccess";
 import type { AccessibleGroup, MachineAccessMode } from "@/lib/types/machineGroup";
 import type { MachineFleetFilters } from "@/lib/types/machineFleet";
@@ -34,7 +35,8 @@ const toEmptyMessage = (search: string, filters: MachineFleetFilters, mode: Mach
 };
 
 export const MachineFleetView = ({ search, reloadToken }: MachineFleetViewProps) => {
-  const { filters, updateFilter, clearFilters, fleet, debouncedSearch, page, setPage } = useMachineFleet(search, reloadToken);
+  const { filters, updateFilter, clearFilters, fleet, debouncedSearch, page, setPage, pageSize, changePageSize } =
+    useMachineFleet(search, reloadToken);
   const { machineAccessMode, accessibleGroups } = useMyMachineAccess(reloadToken);
   const data = fleet.data;
 
@@ -54,10 +56,18 @@ export const MachineFleetView = ({ search, reloadToken }: MachineFleetViewProps)
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <MachinesTable
             machines={data.items}
+            scrollKey={`${page}-${pageSize}`}
             emptyMessage={toEmptyMessage(debouncedSearch, filters, machineAccessMode)}
             onChanged={fleet.reload}
           />
-          <Pagination page={page} pageSize={data.pageSize} total={data.total} onPageChange={setPage} />
+          <Pagination
+            page={page}
+            pageSize={pageSize}
+            total={data.total}
+            onPageChange={setPage}
+            pageSizeOptions={MACHINES_PAGE_SIZE_OPTIONS}
+            onPageSizeChange={changePageSize}
+          />
         </div>
         <MachinesFilterCard
           filters={filters}

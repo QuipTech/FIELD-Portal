@@ -21,6 +21,8 @@ import { useConnectMachineApp } from "./useConnectMachineApp";
 
 interface MachinesTableProps {
   machines: FleetMachine[];
+  // Changes with the page, so a new page starts scrolled to the top.
+  scrollKey: string;
   // Shown in place of the rows when there are none.
   emptyMessage: string;
   // After machines are activated or moved between groups.
@@ -33,7 +35,7 @@ const formatHours = (hours: number | null) => (hours === null ? "—" : `${hours
 const canActivate = (machine: FleetMachine) =>
   Boolean(machine.availableActions?.some((action) => action === "activate" || action === "reactivate"));
 
-export const MachinesTable = ({ machines, emptyMessage, onChanged }: MachinesTableProps) => {
+export const MachinesTable = ({ machines, scrollKey, emptyMessage, onChanged }: MachinesTableProps) => {
   const connectApp = useConnectMachineApp();
   const [activating, setActivating] = useState<FleetMachine | null>(null);
   // Machines ticked for activating together.
@@ -98,66 +100,69 @@ export const MachinesTable = ({ machines, emptyMessage, onChanged }: MachinesTab
           <TableHeaderCell flex={0.9}>Status</TableHeaderCell>
           <TableHeaderCell flex={2.2}> </TableHeaderCell>
         </TableHeaderRow>
-        {machines.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center p-10 text-center text-[15px] text-mutedGray">
-            {emptyMessage}
-          </div>
-        ) : (
-          machines.map((machine) => {
-            const status = getMachineStatusMeta(toMachineStatus(machine.status));
-            const isInactive = machine.lifecycleState !== undefined && machine.lifecycleState !== "active";
-            return (
-              <Link key={machine.id} href={`/machines/${machine.id}`}>
-                <TableRow className="hover:bg-surfaceGray">
-                  <TableCell flex={2} className="flex items-center gap-2.5">
-                    {isSelectable(machine) && (
-                      <input
-                        type="checkbox"
-                        aria-label={`Select ${machine.label}`}
-                        checked={selectedIds.has(machine.id)}
-                        onClick={(event) => toggleSelected(event, machine.id)}
-                        onChange={() => undefined}
-                        className="h-4 w-4 flex-none accent-primary"
-                      />
-                    )}
-                    <MachineRowPhotos machine={machine} />
-                    {/* Stacked, so the tag can't squeeze the asset ID out of the column. */}
-                    <span className="flex min-w-0 flex-col items-start gap-1">
-                      <span className="max-w-full truncate font-medium">{machine.label}</span>
-                      {isInactive && <Tag tone="amber">Not active</Tag>}
-                    </span>
-                  </TableCell>
-                  <TableCell flex={1.4} className="text-bodyGray">
-                    {machine.manufacturer} {machine.model}
-                  </TableCell>
-                  <TableCell className="min-w-0 text-bodyGray">
-                    <MachineSharingBadges machine={machine} />
-                  </TableCell>
-                  <TableCell className="text-bodyGray">{machine.site ?? "—"}</TableCell>
-                  <TableCell className="text-bodyGray">{formatHours(machine.operatingHours)}</TableCell>
-                  <TableCell flex={0.9}>
-                    <Tag tone={status.tone}>{status.label}</Tag>
-                  </TableCell>
-                  <TableCell flex={2.2} className="flex flex-wrap items-center justify-end gap-1.5 !overflow-visible">
-                    {canActivate(machine) && (
-                      <Button size="sm" variant="primary" onClick={(event) => startActivating(event, machine)}>
-                        Activate
-                      </Button>
-                    )}
-                    {canMoveGroups && (
-                      <Button size="sm" variant="ghost" onClick={(event) => startMoving(event, machine)}>
-                        Move to group
-                      </Button>
-                    )}
-                    {machineControlEnabled && canContributeTo(machine) && (
-                      <ConnectMachineAppButton isConnected={Boolean(machine.appConnected)} onClick={() => connectApp.open(machine)} />
-                    )}
-                  </TableCell>
-                </TableRow>
-              </Link>
-            );
-          })
-        )}
+        {/* Only the rows scroll, under the fixed headings. On a phone the page does. */}
+        <div key={scrollKey} className="flex min-h-0 flex-1 flex-col overflow-y-auto max-md:overflow-visible">
+          {machines.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center p-10 text-center text-[15px] text-mutedGray">
+              {emptyMessage}
+            </div>
+          ) : (
+            machines.map((machine) => {
+              const status = getMachineStatusMeta(toMachineStatus(machine.status));
+              const isInactive = machine.lifecycleState !== undefined && machine.lifecycleState !== "active";
+              return (
+                <Link key={machine.id} href={`/machines/${machine.id}`}>
+                  <TableRow className="hover:bg-surfaceGray">
+                    <TableCell flex={2} className="flex items-center gap-2.5">
+                      {isSelectable(machine) && (
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${machine.label}`}
+                          checked={selectedIds.has(machine.id)}
+                          onClick={(event) => toggleSelected(event, machine.id)}
+                          onChange={() => undefined}
+                          className="h-4 w-4 flex-none accent-primary"
+                        />
+                      )}
+                      <MachineRowPhotos machine={machine} />
+                      {/* Stacked, so the tag can't squeeze the asset ID out of the column. */}
+                      <span className="flex min-w-0 flex-col items-start gap-1">
+                        <span className="max-w-full truncate font-medium">{machine.label}</span>
+                        {isInactive && <Tag tone="amber">Not active</Tag>}
+                      </span>
+                    </TableCell>
+                    <TableCell flex={1.4} className="text-bodyGray">
+                      {machine.manufacturer} {machine.model}
+                    </TableCell>
+                    <TableCell className="min-w-0 text-bodyGray">
+                      <MachineSharingBadges machine={machine} />
+                    </TableCell>
+                    <TableCell className="text-bodyGray">{machine.site ?? "—"}</TableCell>
+                    <TableCell className="text-bodyGray">{formatHours(machine.operatingHours)}</TableCell>
+                    <TableCell flex={0.9}>
+                      <Tag tone={status.tone}>{status.label}</Tag>
+                    </TableCell>
+                    <TableCell flex={2.2} className="flex flex-wrap items-center justify-end gap-1.5 !overflow-visible">
+                      {canActivate(machine) && (
+                        <Button size="sm" variant="primary" onClick={(event) => startActivating(event, machine)}>
+                          Activate
+                        </Button>
+                      )}
+                      {canMoveGroups && (
+                        <Button size="sm" variant="ghost" onClick={(event) => startMoving(event, machine)}>
+                          Move to group
+                        </Button>
+                      )}
+                      {machineControlEnabled && canContributeTo(machine) && (
+                        <ConnectMachineAppButton isConnected={Boolean(machine.appConnected)} onClick={() => connectApp.open(machine)} />
+                      )}
+                    </TableCell>
+                  </TableRow>
+                </Link>
+              );
+            })
+          )}
+        </div>
       </Table>
       {connectApp.dialog}
       {moving && (
