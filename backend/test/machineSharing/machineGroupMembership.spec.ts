@@ -62,6 +62,22 @@ describe("setting a machine's groups", () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 
+  it("counts other organisations' machines in a group", async () => {
+    const group = await createSharedGroup(services, actors.owner, world);
+    const listed = await services.groupMachines.listMachines(
+      actors.owner,
+      group.id,
+    );
+    expect(listed.length).toBeGreaterThan(0);
+
+    await expect(
+      services.groups.getGroup(actors.owner, group.id),
+    ).resolves.toMatchObject({ machineCount: listed.length });
+    expect(await services.groups.listGroups(actors.owner)).toEqual([
+      expect.objectContaining({ id: group.id, machineCount: listed.length }),
+    ]);
+  });
+
   it('adds to several groups and clears them all', async () => {
     const one = await newGroup('One');
     const two = await newGroup('Two');
