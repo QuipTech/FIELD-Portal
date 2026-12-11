@@ -3,12 +3,12 @@ import { MachineGroupRow } from '../types/machineGroupTypes';
 
 // Platform-level machine groups. Only the platform administrator writes
 // them (RLS: is_platform_admin()); deleted groups are never returned.
+// machine_count uses the admin function (migration 0119): a plain join on
+// machines is cut by RLS to the administrator's own organisation.
 
 const GROUP_COLUMNS = `
   g.id, g.name, g.colour, g.description, g.created_at, g.updated_at,
-  (SELECT count(*)::int FROM machine_group_machines gm
-   JOIN machines m ON m.id = gm.machine_id AND m.deleted_at IS NULL
-   WHERE gm.group_id = g.id) AS machine_count,
+  (SELECT count(*)::int FROM admin_list_group_machines(g.id)) AS machine_count,
   (SELECT count(*)::int FROM machine_group_assignments a
    WHERE a.group_id = g.id AND a.revoked_at IS NULL
      AND a.target_type = 'organisation') AS organisation_count,
