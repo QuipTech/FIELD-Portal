@@ -106,18 +106,28 @@ describe('tablet access by FIELD ID', () => {
     ).rejects.toMatchObject({ status: 409 });
   });
 
-  it('refuses another organisation, even with the right password', async () => {
+  it('says a connected tablet is taken, only once the password is right', async () => {
     const tablet = await addedTablet();
     await expect(
-      remote.connectByFieldId(actors.techB, { fieldId: tablet.fieldId, password }),
+      remote.connectByFieldId(actors.techB, { fieldId: tablet.fieldId, password: 'wrong-password' }),
     ).rejects.toMatchObject({ response: { code: 'tablet_credentials_invalid' } });
+    await expect(
+      remote.connectByFieldId(actors.techB, { fieldId: tablet.fieldId, password }),
+    ).rejects.toMatchObject({ response: { code: 'tablet_assigned' } });
+  });
+
+  it('lets another organisation add it once it is disconnected', async () => {
+    const tablet = await addedTablet();
     await pairing.disconnect(actors.adminA, world.shared1.id);
     await expect(
       tablets.addToMachine(actors.techB, world.ownB.id, {
         fieldId: tablet.fieldId,
         password,
       }),
-    ).rejects.toMatchObject({ status: expect.any(Number) });
+    ).resolves.toBeUndefined();
+    await expect(
+      pairing.getConnection(actors.techB, world.ownB.id),
+    ).resolves.toMatchObject({ device: { fieldId: tablet.fieldId } });
   });
 
   it('locks after five wrong passwords, and a reset unlocks', async () => {

@@ -25,6 +25,9 @@ export class TabletCredentialsService {
     ) {
       throw repository.wrongTabletCredentials();
     }
+    if (attempt.connected_to_other_organisation) {
+      throw repository.tabletAlreadyConnected();
+    }
     await this.db.withActor(actor, (client) =>
       repository.acceptPassword(client, attempt.tablet_id),
     );
