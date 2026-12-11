@@ -14,12 +14,18 @@ interface Queryable {
   ) => Promise<QueryResult<T>>;
 }
 
-// One answer for an unknown ID, another organisation's tablet and a wrong
-// password, so none of them can be told apart.
+// One answer for an unknown ID and a wrong password, so they can't be told
+// apart. Another organisation's tablet is only named once the password is right.
 export const wrongTabletCredentials = () =>
   new BadRequestException({
     code: 'tablet_credentials_invalid',
     message: "That FIELD ID or password isn't right.",
+  });
+
+export const tabletAlreadyConnected = () =>
+  new ConflictException({
+    code: 'tablet_assigned',
+    message: 'This tablet is already connected. Disconnect it there first.',
   });
 
 // The database functions (migration 0143) raise these as their message.
@@ -35,12 +41,7 @@ const KNOWN_ERRORS: Record<string, () => Error> = {
       },
       HttpStatus.TOO_MANY_REQUESTS,
     ),
-  tablet_assigned: () =>
-    new ConflictException({
-      code: 'tablet_assigned',
-      message:
-        'This tablet is already on another machine. Disconnect it there first.',
-    }),
+  tablet_assigned: () => tabletAlreadyConnected(),
   machine_has_tablet: () =>
     new ConflictException({
       code: 'machine_has_tablet',
@@ -152,6 +153,7 @@ export const countPasswordAttempt = async (
     tablet_id: string;
     password_hash: string;
     machine_id: string | null;
+    connected_to_other_organisation: boolean;
   }>(client, 'SELECT * FROM mc_tablet_password_attempt($1, $2)', [
     fieldId,
     machineId,
