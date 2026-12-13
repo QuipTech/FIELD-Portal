@@ -381,12 +381,36 @@ describe('remote support sessions', () => {
     ).rejects.toMatchObject({ status: 403 });
   });
 
-  it('fails a recording nobody uploaded', async () => {
+  it('has no recording when nothing was uploaded, even if the viewer says it failed', async () => {
+    const tablet = await pairTablet(world.shared1.id);
+    for (const failed of [true, false]) {
+      const session = await remote.create(actors.adminA, world.shared1.id, {});
+      await remote.decide(tablet.device, tablet.deviceToken, session.id, { decision: 'allow' });
+      await remote.endFromPortal(actors.adminA, world.shared1.id, session.id);
+      expect(
+        await remote.completeRecording(actors.adminA, world.shared1.id, session.id, failed),
+      ).toMatchObject({ recording: { status: 'none', error: null } });
+    }
+  });
+
+  it('has no recording when complete was never called and nothing was uploaded', async () => {
     const tablet = await pairTablet(world.shared1.id);
     const session = await remote.create(actors.adminA, world.shared1.id, {});
     await remote.decide(tablet.device, tablet.deviceToken, session.id, { decision: 'allow' });
     await remote.endFromPortal(actors.adminA, world.shared1.id, session.id);
     const row = await remote.finishRecording(session.id, null);
-    expect(row).toMatchObject({ recording_status: 'failed' });
+    expect(row).toMatchObject({ recording_status: 'none' });
+  });
+
+  it('fails an uploaded recording the viewer could not finish', async () => {
+    const tablet = await pairTablet(world.shared1.id);
+    const session = await remote.create(actors.adminA, world.shared1.id, {});
+    await remote.decide(tablet.device, tablet.deviceToken, session.id, { decision: 'allow' });
+    const part = { buffer: Buffer.alloc(1024) } as never;
+    await remote.uploadRecordingPart(actors.adminA, world.shared1.id, session.id, 1, part);
+    await remote.endFromPortal(actors.adminA, world.shared1.id, session.id);
+    expect(
+      await remote.completeRecording(actors.adminA, world.shared1.id, session.id, true),
+    ).toMatchObject({ recording: { status: 'failed' } });
   });
 });
