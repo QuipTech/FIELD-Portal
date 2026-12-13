@@ -82,7 +82,8 @@ Every remote endpoint (Portal and tablet) returns this shape:
 - `scope.control` is what was requested while `requested`, and what was
   granted once `active`.
 - `recording.status`: `pending` (not started yet), `recording`, `completed`,
-  `failed`, `none` (never ran).
+  `failed` (parts were uploaded but couldn't be saved), `none` (nothing was
+  ever uploaded).
 
 ## Tablet endpoints
 
@@ -209,7 +210,7 @@ about pairing and presence only. Remote support uses `remote:*`.
 | `remote:accepted` | The operator allowed, a support user claimed a help request, or an unattended session started |
 | `remote:declined` | The operator declined (or the tablet ended a waiting request) |
 | `remote:ended` | Ended for any reason, including expiry, cancel, inactivity and unpairing |
-| `remote:recording` | Recording status changed (`recording`, `completed`, `failed`) |
+| `remote:recording` | Recording status changed (`recording`, `completed`, `failed`, `none`) |
 
 Payload:
 
@@ -313,8 +314,9 @@ screen. Map them to the real desktop coordinates and inject with
   the screen appears begins once it does. The one recording is saved
   (upload, complete, transcript) when the session ends, and the tablet then
   gets `remote:recording` with `completed`. A session that never started
-  recording ends with no recording (`failed`, shown as "No recording" in
-  History).
+  recording ends with no recording (`none`, shown as "No recording" in
+  History). If `…/recording/complete` is never called, the backend settles
+  the recording about 2 minutes after the session ends.
 - Admins with `mc.remote_delete` (Owner, Organisation Admin; migration 0142)
   can, once the session has ended:
   - `DELETE /machines/{machineId}/remote-sessions/{id}/recording`: delete

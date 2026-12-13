@@ -748,7 +748,7 @@ export class RemoteSessionService {
 
   // ── Shared ──────────────────────────────────────────────────────────
 
-  // Completes (or fails) the recording once, whoever gets there first: the
+  // Completes, fails or drops the recording once, whoever gets there first: the
   // viewer at the end, or the worker after the grace period.
   finishRecording = (
     sessionId: string,
@@ -767,13 +767,16 @@ export class RemoteSessionService {
       if (!row) throw notFound();
       if (!['pending', 'recording'].includes(row.recording_status)) return row;
 
-      const fail = async (message: string) => {
+      const abortUpload = async () => {
         if (row.recording_key && row.recording_upload_id) {
           await this.recordings.abort(
             row.recording_key,
             row.recording_upload_id,
           );
         }
+      };
+      const fail = async (message: string) => {
+        await abortUpload();
         return repository.recordingFinish(
           client,
           sessionId,
@@ -782,19 +785,25 @@ export class RemoteSessionService {
           null,
         );
       };
+      // Nothing was ever uploaded: there is no recording to have failed,
+      // whatever the viewer reported.
+      if (row.recording_parts.length === 0) {
+        this.debug.warn(
+          'no recording: no part was uploaded (the Portal never got video, or every upload was refused)',
+          { sessionId, recordingStatus: row.recording_status, viewerError },
+        );
+        await abortUpload();
+        return repository.recordingFinish(
+          client,
+          sessionId,
+          'none',
+          null,
+          null,
+        );
+      }
       if (viewerError) {
         this.debug.warn('recording failed: viewer reported a failure', { sessionId, viewerError });
         return fail(viewerError);
-      }
-      if (
-        row.recording_status === 'pending' ||
-        row.recording_parts.length === 0
-      ) {
-        this.debug.warn(
-          'recording failed: no part was uploaded (the Portal never got video, or every upload was refused)',
-          { sessionId, recordingStatus: row.recording_status },
-        );
-        return fail('No recording was uploaded for this session.');
       }
       try {
         await this.recordings.complete(row);

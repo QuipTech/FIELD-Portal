@@ -201,7 +201,7 @@ export const recordingPart = (
 export const recordingFinish = (
   client: Queryable,
   sessionId: string,
-  status: 'completed' | 'failed',
+  status: 'completed' | 'failed' | 'none',
   error: string | null,
   transcriptJob: string | null,
 ) =>
