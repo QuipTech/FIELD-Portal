@@ -11,10 +11,11 @@ FROM node:22-alpine AS runtime
 ARG BUILD_SHA=unknown
 ENV BUILD_SHA=$BUILD_SHA
 WORKDIR /app
-# psql runs db/applyMigrations.sh during each deploy. certs/ is created up
+# psql runs db/applyMigrations.sh during each deploy; ffmpeg makes the MP4 of
+# each remote session recording. certs/ is created up
 # front because ADD --chmod would otherwise apply 644 to the folder too,
 # leaving it untraversable for the node user.
-RUN apk add --no-cache postgresql-client && mkdir -p certs
+RUN apk add --no-cache postgresql-client ffmpeg && mkdir -p certs
 # certs/ is gitignored, so CI pulls AWS's public RDS CA bundle directly
 # (buildPoolConfig.ts and psql both verify RDS against it).
 ADD --chmod=644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem certs/rdsGlobalBundle.pem

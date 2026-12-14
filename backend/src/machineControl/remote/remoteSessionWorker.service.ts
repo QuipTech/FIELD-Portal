@@ -16,17 +16,20 @@ import {
 
 const SWEEP_MS = 15 * 1000;
 const WORK_MS = 60 * 1000;
+const CONVERT_MS = 10 * 1000;
 
 // Every 15 seconds: close unanswered requests, sessions without interaction
 // for 10 minutes, sessions a side stopped heartbeating for 60 seconds, and
 // sessions past 4 hours. Every minute, one container (advisory lock) deletes
 // closed sessions' channels, completes recordings the viewer never finished,
-// and collects finished transcripts.
+// and collects finished transcripts. Each container makes one recording's
+// MP4 at a time.
 @Injectable()
 export class RemoteSessionWorkerService {
   private readonly logger = new Logger(RemoteSessionWorkerService.name);
   private readonly debug = new RemoteDebugLog(RemoteSessionWorkerService.name);
   private working = false;
+  private converting = false;
 
   constructor(
     private readonly db: DatabaseService,
@@ -78,6 +81,19 @@ export class RemoteSessionWorkerService {
       this.logger.warn(`Remote session work failed: ${String(error)}`);
     } finally {
       this.working = false;
+    }
+  }
+
+  @Interval(CONVERT_MS)
+  async convert() {
+    if (this.converting) return;
+    this.converting = true;
+    try {
+      while (await this.sessions.convertNextRecording());
+    } catch (error) {
+      this.logger.warn(`Recording conversion failed: ${String(error)}`);
+    } finally {
+      this.converting = false;
     }
   }
 

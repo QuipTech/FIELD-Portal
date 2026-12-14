@@ -31,7 +31,14 @@ describe('remote support sessions', () => {
   let recordings: jest.Mocked<
     Pick<
       RemoteRecordingService,
-      'recordingKey' | 'createUpload' | 'uploadPart' | 'abort' | 'complete' | 'startTranscription'
+      | 'recordingKey'
+      | 'createUpload'
+      | 'uploadPart'
+      | 'abort'
+      | 'complete'
+      | 'createMp4'
+      | 'deleteFiles'
+      | 'startTranscription'
     >
   >;
   const kvs = {
@@ -57,6 +64,8 @@ describe('remote support sessions', () => {
       uploadPart: jest.fn().mockResolvedValue('"etag"'),
       abort: jest.fn().mockResolvedValue(undefined),
       complete: jest.fn().mockResolvedValue(undefined),
+      createMp4: jest.fn().mockResolvedValue('documents/t/remote-sessions/m/s/recording.mp4'),
+      deleteFiles: jest.fn().mockResolvedValue(undefined),
       startTranscription: jest.fn().mockResolvedValue('field-remote-job'),
     };
     remote = new RemoteSessionService(
@@ -354,11 +363,29 @@ describe('remote support sessions', () => {
     expect(recordings.createUpload).toHaveBeenCalledTimes(1);
     await remote.endFromPortal(actors.adminA, world.shared1.id, session.id);
 
+    const uploaded = await remote.completeRecording(actors.adminA, world.shared1.id, session.id, false);
+    expect(uploaded).toMatchObject({ recording: { status: 'pending' } });
+    await expect(
+      remote.recordingUrl(actors.adminA, world.shared1.id, session.id),
+    ).rejects.toMatchObject({ status: 404 });
+    // A late part doesn't start a second upload over the waiting one.
+    await expect(
+      remote.uploadRecordingPart(actors.adminA, world.shared1.id, session.id, 3, part),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(recordings.createUpload).toHaveBeenCalledTimes(1);
+
+    expect(await remote.convertNextRecording()).toBe(true);
+    expect(await remote.convertNextRecording()).toBe(false);
     const done = await remote.completeRecording(actors.adminA, world.shared1.id, session.id, false);
     expect(done).toMatchObject({
       recording: { status: 'completed' },
       transcript: { status: 'processing' },
     });
+    const { rows: keys } = await fixture.query(
+      'SELECT recording_key FROM mc_remote_sessions WHERE id = $1',
+      [session.id],
+    );
+    expect(keys[0].recording_key).toMatch(/recording\.mp4$/);
     const { rows } = await fixture.query(
       'SELECT recording_parts, recording_bytes FROM mc_remote_sessions WHERE id = $1',
       [session.id],
@@ -412,5 +439,30 @@ describe('remote support sessions', () => {
     expect(
       await remote.completeRecording(actors.adminA, world.shared1.id, session.id, true),
     ).toMatchObject({ recording: { status: 'failed' } });
+  });
+
+  it('retries a failed conversion, then fails the recording', async () => {
+    const tablet = await pairTablet(world.shared1.id);
+    const session = await remote.create(actors.adminA, world.shared1.id, {});
+    await remote.decide(tablet.device, tablet.deviceToken, session.id, { decision: 'allow' });
+    const part = { buffer: Buffer.alloc(1024) } as never;
+    await remote.uploadRecordingPart(actors.adminA, world.shared1.id, session.id, 1, part);
+    await remote.endFromPortal(actors.adminA, world.shared1.id, session.id);
+    await remote.completeRecording(actors.adminA, world.shared1.id, session.id, false);
+    recordings.createMp4.mockRejectedValue(new Error('ffmpeg exited with 1'));
+
+    const status = async () =>
+      (await fixture.query('SELECT recording_status FROM mc_remote_sessions WHERE id = $1', [session.id]))
+        .rows[0].recording_status;
+    for (const expected of ['pending', 'pending', 'failed']) {
+      expect(await remote.convertNextRecording()).toBe(true);
+      expect(await status()).toBe(expected);
+      // Its claim goes stale.
+      await fixture.query(
+        "UPDATE mc_remote_sessions SET recording_convert_seen_at = now() - interval '1 hour' WHERE id = $1",
+        [session.id],
+      );
+    }
+    expect(await remote.convertNextRecording()).toBe(false);
   });
 });

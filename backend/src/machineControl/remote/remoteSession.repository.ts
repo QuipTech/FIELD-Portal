@@ -212,6 +212,32 @@ export const recordingFinish = (
     transcriptJob,
   ]);
 
+export const recordingUploaded = (client: Queryable, sessionId: string) =>
+  one(client, 'SELECT * FROM mc_remote_recording_uploaded($1)', [sessionId]);
+
+export const convertClaim = async (client: Queryable, staleSeconds: number) =>
+  (
+    await client.query<RemoteSessionRow>(
+      'SELECT * FROM mc_remote_convert_claim($1)',
+      [staleSeconds],
+    )
+  ).rows[0];
+
+export const convertSeen = (client: Queryable, sessionId: string) =>
+  client.query('SELECT mc_remote_convert_seen($1)', [sessionId]);
+
+export const convertFinish = (
+  client: Queryable,
+  sessionId: string,
+  key: string,
+  transcriptJob: string | null,
+) =>
+  one(client, 'SELECT * FROM mc_remote_convert_finish($1, $2, $3)', [
+    sessionId,
+    key,
+    transcriptJob,
+  ]);
+
 export const transcriptFinish = (
   client: Queryable,
   sessionId: string,
