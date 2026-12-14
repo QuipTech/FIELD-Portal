@@ -35,6 +35,9 @@ import {
   CreateRemoteSessionDto,
   REMOTE_MAX_PART_BYTES,
   REMOTE_MAX_PARTS,
+  REMOTE_CONVERT_ATTEMPTS,
+  REMOTE_CONVERT_SEEN_SECONDS,
+  REMOTE_CONVERT_STALE_SECONDS,
   REMOTE_RECORDING_GRACE_SECONDS,
   REMOTE_REQUEST_SECONDS,
   RemoteDecisionDto,
@@ -390,7 +393,7 @@ export class RemoteSessionService {
     this.assertRecordingOpen(row);
 
     let current = row;
-    if (current.recording_status === 'pending') {
+    if (current.recording_status === 'pending' && !current.recording_key) {
       const key = this.recordings.recordingKey(row);
       const uploadId = await this.recordings.createUpload(key);
       current = await repository.recordingStart(
@@ -748,8 +751,9 @@ export class RemoteSessionService {
 
   // ── Shared ──────────────────────────────────────────────────────────
 
-  // Completes, fails or drops the recording once, whoever gets there first: the
-  // viewer at the end, or the worker after the grace period.
+  // Closes the upload once, whoever gets there first (the viewer at the end,
+  // or the worker after the grace period): the recording then waits for its
+  // MP4, or has failed, or never existed.
   finishRecording = (
     sessionId: string,
     viewerError: string | null,
@@ -766,6 +770,8 @@ export class RemoteSessionService {
       const row = rows[0];
       if (!row) throw notFound();
       if (!['pending', 'recording'].includes(row.recording_status)) return row;
+      // Already uploaded: convertNextRecording takes it from here.
+      if (row.recording_status === 'pending' && row.recording_key) return row;
 
       const abortUpload = async () => {
         if (row.recording_key && row.recording_upload_id) {
@@ -813,20 +819,62 @@ export class RemoteSessionService {
         );
         return fail('The recording could not be saved.');
       }
-      const job = await this.recordings.startTranscription(row);
-      this.debug.info('recording completed', {
+      this.debug.info('recording uploaded; waiting for its MP4', {
         sessionId,
         parts: row.recording_parts.length,
+      });
+      return (await repository.recordingUploaded(client, sessionId))!;
+    });
+
+  // Makes the MP4 of one uploaded recording and completes it. False when
+  // none is waiting.
+  convertNextRecording = async (): Promise<boolean> => {
+    const row = await repository.convertClaim(
+      this.db,
+      REMOTE_CONVERT_STALE_SECONDS,
+    );
+    if (!row) return false;
+    const giveUp = () =>
+      repository.recordingFinish(
+        this.db,
+        row.id,
+        'failed',
+        'The recording could not be converted.',
+        null,
+      );
+    // Every earlier try died without reporting (the container restarted).
+    if (row.recording_convert_attempts > REMOTE_CONVERT_ATTEMPTS) {
+      await giveUp();
+      return true;
+    }
+    const seen = setInterval(() => {
+      repository.convertSeen(this.db, row.id).catch(() => undefined);
+    }, REMOTE_CONVERT_SEEN_SECONDS * 1000);
+    try {
+      const key = await this.recordings.createMp4(row);
+      const job = await this.recordings.startTranscription(row);
+      const done = await repository.convertFinish(this.db, row.id, key, job);
+      // Deleted while it was converting: take the new file away too.
+      if (done?.recording_status !== 'completed') {
+        await this.recordings.deleteFiles(row);
+      }
+      this.debug.info('recording completed', {
+        sessionId: row.id,
         transcriptJob: job,
       });
-      return repository.recordingFinish(
-        client,
-        sessionId,
-        'completed',
-        null,
-        job,
+    } catch (error) {
+      // Tried again once the claim goes stale.
+      this.logger.warn(
+        `Converting recording ${row.id} failed (try ${row.recording_convert_attempts}): ${String(error)}`,
       );
-    });
+      if (row.recording_convert_attempts >= REMOTE_CONVERT_ATTEMPTS) {
+        await giveUp();
+      }
+    } finally {
+      clearInterval(seen);
+    }
+    return true;
+  };
 
   // Deletes a closed session's channel; the worker retries any failure.
   releaseChannel = async (row: RemoteSessionRow): Promise<void> => {

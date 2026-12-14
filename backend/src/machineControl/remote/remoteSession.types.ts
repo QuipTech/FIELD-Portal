@@ -19,6 +19,11 @@ export const REMOTE_HEARTBEAT_SECONDS = 15;
 // A recording the viewer never finished is completed from its uploaded
 // parts this long after the session closed.
 export const REMOTE_RECORDING_GRACE_SECONDS = 120;
+// Making a recording's MP4: the converter reports in this often, is taken to
+// have died after this long without, and is tried this many times.
+export const REMOTE_CONVERT_SEEN_SECONDS = 60;
+export const REMOTE_CONVERT_STALE_SECONDS = 5 * 60;
+export const REMOTE_CONVERT_ATTEMPTS = 3;
 // S3 multipart rules: every part but the last is at least 5 MiB.
 export const REMOTE_MIN_PART_BYTES = 5 * 1024 * 1024;
 export const REMOTE_MAX_PART_BYTES = 32 * 1024 * 1024;
@@ -81,6 +86,7 @@ export interface RemoteSessionRow {
   recording_parts: { part: number; etag: string; bytes: number }[];
   recording_bytes: string | number;
   recording_error: string | null;
+  recording_convert_attempts: number;
   transcript_status: RemoteTranscriptStatus;
   transcript_job: string | null;
   transcript_text: string | null;

@@ -4,6 +4,8 @@ import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
   CreateMultipartUploadCommand,
+  GetObjectCommand,
+  PutObjectCommand,
   UploadPartCommand,
 } from '@aws-sdk/client-s3';
 import {
@@ -11,8 +13,15 @@ import {
   StartTranscriptionJobCommand,
   TranscribeClient,
 } from '@aws-sdk/client-transcribe';
+import { createReadStream, createWriteStream } from 'fs';
+import { mkdtemp, rm, stat } from 'fs/promises';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { Readable } from 'stream';
+import { pipeline } from 'stream/promises';
 import { StorageBucket } from '../../storage/storageBucket';
 import { StorageService } from '../../storage/storage.service';
+import { convertToMp4 } from './convertToMp4';
 import { RemoteSessionRow } from './remoteSession.types';
 
 const RECORDING_CONTENT_TYPE = 'video/webm';
@@ -20,7 +29,8 @@ const RECORDING_CONTENT_TYPE = 'video/webm';
 // With the machine's other files, under documents/{tenantId}/ (which the
 // backend's IAM policy already allows; the owning organisation holds it):
 //   documents/{tenantId}/machines/{machineId}/remote-sessions/
-//     {YYYY-MM-DD}_{sessionId}/recording.webm and transcript.json
+//     {YYYY-MM-DD}_{sessionId}/recording.webm, recording.mp4 and
+//     transcript.json
 // The date is the session's creation day (UTC), so folders sort by date.
 export const remoteSessionFolder = (row: RemoteSessionRow) => {
   const day = new Date(row.created_at).toISOString().slice(0, 10);
@@ -192,6 +202,36 @@ export class RemoteRecordingService {
     return { status: 'completed', text };
   };
 
+  // Makes recording.mp4 beside the uploaded WebM (kept: it is what is
+  // transcribed) and returns its key.
+  createMp4 = async (row: RemoteSessionRow): Promise<string> => {
+    const key = `${sessionFilesFolder(row)}/recording.mp4`;
+    const client = this.bucket.requireClient();
+    const Bucket = this.bucket.requireBucket();
+    const folder = await mkdtemp(join(tmpdir(), 'recording-'));
+    try {
+      const input = join(folder, 'recording.webm');
+      const output = join(folder, 'recording.mp4');
+      const { Body } = await client.send(
+        new GetObjectCommand({ Bucket, Key: row.recording_key! }),
+      );
+      await pipeline(Body as Readable, createWriteStream(input));
+      await convertToMp4(input, output);
+      await client.send(
+        new PutObjectCommand({
+          Bucket,
+          Key: key,
+          Body: createReadStream(output),
+          ContentLength: (await stat(output)).size,
+          ContentType: 'video/mp4',
+        }),
+      );
+      return key;
+    } finally {
+      await rm(folder, { recursive: true, force: true });
+    }
+  };
+
   playbackUrl = (row: RemoteSessionRow) =>
     this.storage.getSignedDownloadUrl(row.recording_key!);
 
@@ -203,10 +243,12 @@ export class RemoteRecordingService {
     if (row.recording_key && row.recording_upload_id) {
       await this.abort(row.recording_key, row.recording_upload_id);
     }
-    const keys = [
-      row.recording_key ?? `${folder}/recording.webm`,
+    const keys = new Set([
+      ...(row.recording_key ? [row.recording_key] : []),
+      `${folder}/recording.webm`,
+      `${folder}/recording.mp4`,
       `${folder}/transcript.json`,
-    ];
+    ]);
     for (const key of keys) {
       await this.storage
         .deleteFile(key, row.tenant_id)

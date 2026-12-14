@@ -81,7 +81,8 @@ Every remote endpoint (Portal and tablet) returns this shape:
 - `endedBy`: `portal`, `tablet` or `system`.
 - `scope.control` is what was requested while `requested`, and what was
   granted once `active`.
-- `recording.status`: `pending` (not started yet), `recording`, `completed`,
+- `recording.status`: `pending` (not started yet, or uploaded and its MP4
+  still being made), `recording`, `completed`,
   `failed` (parts were uploaded but couldn't be saved), `none` (nothing was
   ever uploaded).
 
@@ -288,7 +289,9 @@ screen. Map them to the real desktop coordinates and inject with
 - **Who records:** the Portal viewer records the stream it receives (screen
   plus both microphones) and uploads it while the session runs. The backend
   completes it in S3 (`documents/{tenantId}/machines/{machineId}/remote-sessions/{YYYY-MM-DD}_{sessionId}/recording.webm`, with `transcript.json` beside it),
-  then AWS Transcribe (en-AU) produces the transcript.
+  then makes `recording.mp4` (H.264 + AAC, faststart) beside it. The
+  recording stays `pending` until the MP4 is ready; `…/recording` returns the
+  MP4 (`video/mp4`). AWS Transcribe (en-AU) then produces the transcript.
 - **Tablet's job:** show a clear **Recording** indicator whenever the session
   is `active` and `scope.record` is `true`, from its start until it ends.
   `remote:recording` with `"recording": "failed"` means the copy could not be
