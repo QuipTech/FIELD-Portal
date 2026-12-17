@@ -23,8 +23,11 @@ const sendForm = (
   accessToken: string,
   form: FormData,
   onProgress?: (fraction: number) => void,
+  signal?: AbortSignal,
 ): Promise<{ status: number; body: unknown }> =>
   new Promise((resolve, reject) => {
+    const cancelled = () => new ApiError("Upload cancelled.", 0);
+    if (signal?.aborted) return reject(cancelled());
     const request = new XMLHttpRequest();
     request.open("POST", `${API_BASE_URL}${path}`);
     request.setRequestHeader("Authorization", `Bearer ${accessToken}`);
@@ -34,6 +37,10 @@ const sendForm = (
     };
     request.onload = () => resolve({ status: request.status, body: parseResponseBody(request.responseText) });
     request.onerror = () => reject(new ApiError(NETWORK_ERROR_MESSAGE, 0));
+    const abort = () => request.abort();
+    signal?.addEventListener("abort", abort);
+    request.onabort = () => reject(cancelled());
+    request.onloadend = () => signal?.removeEventListener("abort", abort);
     request.send(form);
   });
 
@@ -46,11 +53,12 @@ export const uploadFormData = async <TResponse>(
   accessToken: string,
   form: FormData,
   onProgress?: (fraction: number) => void,
+  signal?: AbortSignal,
 ): Promise<TResponse> => {
-  let response = await sendForm(path, accessToken, form, onProgress);
+  let response = await sendForm(path, accessToken, form, onProgress, signal);
   if (response.status === 401) {
     const refreshed = await refreshAccessToken();
-    if (refreshed) response = await sendForm(path, refreshed, form, onProgress);
+    if (refreshed) response = await sendForm(path, refreshed, form, onProgress, signal);
   }
   if (response.status >= 200 && response.status < 300) return response.body as TResponse;
   throw new ApiError(extractErrorMessage(response.body), response.status);

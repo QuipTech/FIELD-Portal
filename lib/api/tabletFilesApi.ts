@@ -15,10 +15,11 @@ export const sendTabletFilesRequest = (
   sendId: string,
   files: File[],
   onProgress?: (fraction: number) => void,
+  signal?: AbortSignal,
 ): Promise<TabletFileSend> => {
   const body = new FormData();
   body.append("sendId", sendId);
   body.append("names", JSON.stringify(files.map((file) => file.name)));
   files.forEach((file) => body.append("files", file));
-  return uploadFormData<TabletFileSend>(path(machineId), requireAccessToken(), body, onProgress);
+  return uploadFormData<TabletFileSend>(path(machineId), requireAccessToken(), body, onProgress, signal);
 };

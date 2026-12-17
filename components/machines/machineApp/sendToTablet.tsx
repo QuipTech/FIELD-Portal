@@ -32,6 +32,9 @@ export const SendToTablet = ({ machineId, incoming }: SendToTabletProps) => {
   const [progress, setProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState("");
+  // The viewer stopped the upload; the files stay chosen to resend.
+  const [isCancelled, setIsCancelled] = useState(false);
+  const upload = useRef<AbortController | null>(null);
   const [sends, setSends] = useState<TabletFileSend[]>([]);
   const [listError, setListError] = useState("");
   const [revision, setRevision] = useState(0);
@@ -42,6 +45,7 @@ export const SendToTablet = ({ machineId, incoming }: SendToTabletProps) => {
     if (!files.length) return;
     sendId.current = null;
     setError("");
+    setIsCancelled(false);
     setChosen((previous) => addTabletFiles(previous, files));
   }, []);
 
@@ -79,16 +83,20 @@ export const SendToTablet = ({ machineId, incoming }: SendToTabletProps) => {
 
   const send = async () => {
     setError("");
+    setIsCancelled(false);
     setProgress(0);
     setIsSending(true);
     sendId.current ??= crypto.randomUUID();
+    const controller = new AbortController();
+    upload.current = controller;
     try {
-      await sendTabletFilesRequest(machineId, sendId.current, chosen, setProgress);
+      await sendTabletFilesRequest(machineId, sendId.current, chosen, setProgress, controller.signal);
       sendId.current = null;
       setChosen([]);
       setRevision((value) => value + 1);
     } catch (sendError) {
-      setError(toApiErrorMessage(sendError, "Couldn't send the files. Check your connection and try again."));
+      if (controller.signal.aborted) setIsCancelled(true);
+      else setError(toApiErrorMessage(sendError, "Couldn't send the files. Check your connection and try again."));
     } finally {
       setIsSending(false);
     }
@@ -156,6 +164,7 @@ export const SendToTablet = ({ machineId, incoming }: SendToTabletProps) => {
                   onClick={() => {
                     sendId.current = null;
                     setError("");
+                    setIsCancelled(false);
                     setChosen((previous) => previous.filter((other) => other !== file));
                   }}
                   className="rounded-md p-1 text-bodyGray hover:bg-fillGray disabled:opacity-50"
@@ -176,10 +185,24 @@ export const SendToTablet = ({ machineId, incoming }: SendToTabletProps) => {
               <span className="text-xs text-mutedGray">Keep this window open until the upload finishes.</span>
             </div>
           )}
-          <Button variant="primary" size="sm" className="self-start" onClick={() => void send()} disabled={isSending || Boolean(problem)}>
-            {isSending ? <LoadingSpinner size="sm" /> : <Icon name="upload" className="h-3.5 w-3.5" />}
-            {isSending ? (progress < 1 ? `Uploading ${Math.floor(progress * 100)}%` : "Saving…") : "Send to tablet"}
-          </Button>
+          {isCancelled && (
+            <span role="status" className="text-xs text-bodyGray">
+              Upload cancelled. Nothing was sent to the tablet.
+            </span>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="primary" size="sm" onClick={() => void send()} disabled={isSending || Boolean(problem)}>
+              {isSending ? <LoadingSpinner size="sm" /> : <Icon name="upload" className="h-3.5 w-3.5" />}
+              {isSending ? (progress < 1 ? `Uploading ${Math.floor(progress * 100)}%` : "Saving…") : isCancelled || error ? "Resend" : "Send to tablet"}
+            </Button>
+            {/* Not once it has all gone up: the server is then creating the send. */}
+            {isSending && progress < 1 && (
+              <Button size="sm" onClick={() => upload.current?.abort()}>
+                <Icon name="x" className="h-3.5 w-3.5" />
+                Cancel
+              </Button>
+            )}
+          </div>
         </div>
       )}
       {(problem || error) && (

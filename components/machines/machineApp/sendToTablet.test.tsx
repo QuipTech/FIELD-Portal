@@ -27,11 +27,11 @@ describe("SendToTablet", () => {
     fireEvent.drop(screen.getByText("Drop files here"), { dataTransfer: { files: [file] } });
     fireEvent.click(screen.getByRole("button", { name: "Send to tablet" }));
     await screen.findByText("Couldn't send the files. Check your connection and try again.");
-    fireEvent.click(screen.getByRole("button", { name: "Send to tablet" }));
+    fireEvent.click(screen.getByRole("button", { name: "Resend" }));
 
     await screen.findByText("Waiting");
     await waitFor(() => expect(screen.queryByRole("button", { name: "Send to tablet" })).toBeNull());
-    expect(send.mock.calls[0]).toEqual(["m1", expect.any(String), [file], expect.any(Function)]);
+    expect(send.mock.calls[0]).toEqual(["m1", expect.any(String), [file], expect.any(Function), expect.any(AbortSignal)]);
     expect(send.mock.calls[1][1]).toBe(send.mock.calls[0][1]);
   });
 
@@ -52,6 +52,24 @@ describe("SendToTablet", () => {
 
     act(() => report(1));
     expect(screen.getByText("Upload complete. Saving on the server…")).toBeTruthy();
+  });
+
+  it("cancels an upload and resends the same files", async () => {
+    list.mockResolvedValue({ sends: [] });
+    send.mockImplementation(
+      (...args: unknown[]) =>
+        new Promise((_, reject) => (args[4] as AbortSignal).addEventListener("abort", () => reject(new Error("aborted")))),
+    );
+    render(<SendToTablet machineId="m1" />);
+    const file = new File(["data"], "pit.dxf");
+    fireEvent.drop(screen.getByText("Drop files here"), { dataTransfer: { files: [file] } });
+    fireEvent.click(screen.getByRole("button", { name: "Send to tablet" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    await screen.findByText("Upload cancelled. Nothing was sent to the tablet.");
+    fireEvent.click(screen.getByRole("button", { name: "Resend" }));
+    expect(send.mock.calls[1][2]).toEqual([file]);
+    expect(send.mock.calls[1][1]).toBe(send.mock.calls[0][1]);
   });
 
   it("blocks a file over the limit", () => {
