@@ -114,8 +114,8 @@ Branch on the HTTP status and `code`.
 | `409` | `tablet_send_id_reused` | `sendId` already used for other files or another machine |
 | `400` | `tablet_files_invalid` | No files, an empty file, or a bad or repeated name; `names` not matching the files |
 | `400` | `tablet_too_many_files` | More than 32 files |
-| `413` | `tablet_file_too_large` | A file over 5 MiB |
-| `413` | `tablet_send_too_large` | Over 20 MiB in one send |
+| `413` | `tablet_file_too_large` | A file over 50 MiB |
+| `413` | `tablet_send_too_large` | Over 100 MiB in one send |
 | `400` | none | `sendId` not a UUID, `names` missing, unknown field |
 | `401` | none | Not signed in |
 | `403` | none | Role lacks the permission, or view-only access to the machine |
@@ -135,8 +135,8 @@ Only `status` and `code` are guaranteed; the other keys vary.
 | | |
 | --- | --- |
 | File types | **Any.** Contents are not inspected; stored and served as `application/octet-stream` |
-| Per file | 1 byte to 5 MiB (5,242,880 bytes) |
-| Per send | 20 MiB (20,971,520 bytes), 32 files |
+| Per file | 1 byte to 50 MiB (52,428,800 bytes) |
+| Per send | 100 MiB (104,857,600 bytes), 32 files |
 | Names | Up to 200 characters, no folders, Windows-compatible (no `< > : " / \ \| ? *` or control characters, no leading space, no trailing dot or space, no reserved names such as `CON`), unique ignoring case |
 
 These are the existing design delivery limits.

@@ -215,7 +215,7 @@ type Send = {
 
 Limits, checked in the app before uploading:
 
-- Any file type. 1 byte to 5 MiB (5,242,880) per file; 20 MiB (20,971,520) and
+- Any file type. 1 byte to 50 MiB (52,428,800) per file; 100 MiB (104,857,600) and
   32 files per send.
 - Names up to 200 characters, no folders, none of `< > : " / \ | ? *` or
   control characters, no leading space, no trailing dot or space, no Windows

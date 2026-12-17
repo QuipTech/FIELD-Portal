@@ -39,6 +39,9 @@ async function bootstrap() {
       transform: true,
     }),
   );
+  // Node drops a request still arriving after 5 minutes; a 100 MB send to a
+  // tablet from a slow connection takes longer.
+  app.getHttpServer().requestTimeout = 15 * 60 * 1000;
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

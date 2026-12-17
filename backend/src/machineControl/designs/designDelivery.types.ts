@@ -12,8 +12,8 @@ import {
 } from 'class-validator';
 
 export const MAX_DESIGN_FILES = 32;
-export const MAX_DESIGN_FILE_BYTES = 5 * 1024 * 1024;
-export const MAX_DESIGN_VERSION_BYTES = 20 * 1024 * 1024;
+export const MAX_DESIGN_FILE_BYTES = 50 * 1024 * 1024;
+export const MAX_DESIGN_VERSION_BYTES = 100 * 1024 * 1024;
 
 export interface DesignFile {
   path: string;

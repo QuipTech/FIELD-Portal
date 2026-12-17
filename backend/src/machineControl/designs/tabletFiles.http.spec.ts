@@ -65,8 +65,8 @@ describe('POST /machines/:machineId/tablet-files limits', () => {
     });
   });
 
-  it('answers tablet_file_too_large over 5 MiB', async () => {
-    expect(await post(1, 5 * 1024 * 1024 + 2)).toMatchObject({
+  it('answers tablet_file_too_large over 50 MiB', async () => {
+    expect(await post(1, 50 * 1024 * 1024 + 2)).toMatchObject({
       status: 413,
       body: { code: 'tablet_file_too_large' },
     });
