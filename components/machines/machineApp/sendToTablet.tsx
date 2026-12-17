@@ -113,7 +113,7 @@ export const SendToTablet = ({ machineId, incoming }: SendToTabletProps) => {
         <Button size="sm" onClick={() => input.current?.click()} disabled={isSending}>
           Browse files
         </Button>
-        <span className="text-xs text-mutedGray">Any file type · up to 32 files · 5 MB each · 20 MB per send</span>
+        <span className="text-xs text-mutedGray">Any file type · up to 32 files · 50 MB each · 100 MB per send</span>
         <input
           ref={input}
           type="file"

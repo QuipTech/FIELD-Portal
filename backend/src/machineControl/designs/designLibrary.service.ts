@@ -63,12 +63,12 @@ export class DesignLibraryService {
       throw new BadRequestException('Enter a project name.');
     const paths = readDesignPaths(dto.paths, files.length);
     if (files.some((file) => file.size > MAX_DESIGN_FILE_BYTES)) {
-      throw new PayloadTooLargeException('A design file can be up to 5 MiB.');
+      throw new PayloadTooLargeException('A design file can be up to 50 MiB.');
     }
     if (
       files.reduce((sum, file) => sum + file.size, 0) > MAX_DESIGN_VERSION_BYTES
     ) {
-      throw new PayloadTooLargeException('A version can contain up to 20 MiB.');
+      throw new PayloadTooLargeException('A version can contain up to 100 MiB.');
     }
     const manifest: DesignFile[] = [];
     try {
