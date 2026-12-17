@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTabletFiles, MAX_TABLET_FILE_BYTES, tabletFilesProblem } from "./tabletFiles";
+import { addTabletFiles, MAX_TABLET_FILE_BYTES, tabletFilesProblem, uploadedPerFile } from "./tabletFiles";
 
 const file = (name: string, size = 1) => ({ name, size });
 
@@ -21,5 +21,14 @@ describe("tabletFilesProblem", () => {
 describe("addTabletFiles", () => {
   it("replaces a file of the same name, ignoring case", () => {
     expect(addTabletFiles([file("A.txt", 1)], [file("a.txt", 2), file("b.txt")])).toEqual([file("a.txt", 2), file("b.txt")]);
+  });
+});
+
+describe("uploadedPerFile", () => {
+  it("fills the files in order", () => {
+    const files = [{ size: 10 }, { size: 30 }];
+    expect(uploadedPerFile(files, 0)).toEqual([0, 0]);
+    expect(uploadedPerFile(files, 0.5)).toEqual([10, 10]);
+    expect(uploadedPerFile(files, 1)).toEqual([10, 30]);
   });
 });

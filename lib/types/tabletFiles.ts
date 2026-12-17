@@ -30,6 +30,17 @@ export const tabletFilesProblem = (files: { name: string; size: number }[]): str
   return null;
 };
 
+// The files go up one after another in one request: how many bytes of each
+// have gone when this fraction (0–1) of the whole has.
+export const uploadedPerFile = (files: { size: number }[], fraction: number): number[] => {
+  let left = Math.floor(files.reduce((sum, file) => sum + file.size, 0) * fraction);
+  return files.map((file) => {
+    const sent = Math.min(file.size, left);
+    left -= sent;
+    return sent;
+  });
+};
+
 // Adds files to the ones already chosen; the same name (Windows ignores case)
 // replaces the earlier file.
 export const addTabletFiles = <T extends { name: string }>(chosen: T[], added: T[]): T[] => {
