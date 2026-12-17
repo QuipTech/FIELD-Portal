@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SendToTablet } from "./sendToTablet";
 
@@ -31,8 +31,27 @@ describe("SendToTablet", () => {
 
     await screen.findByText("Waiting");
     await waitFor(() => expect(screen.queryByRole("button", { name: "Send to tablet" })).toBeNull());
-    expect(send.mock.calls[0]).toEqual(["m1", expect.any(String), [file]]);
+    expect(send.mock.calls[0]).toEqual(["m1", expect.any(String), [file], expect.any(Function)]);
     expect(send.mock.calls[1][1]).toBe(send.mock.calls[0][1]);
+  });
+
+  it("shows how much has uploaded", async () => {
+    list.mockResolvedValue({ sends: [] });
+    let report: (fraction: number) => void = () => undefined;
+    send.mockImplementation((...args: unknown[]) => {
+      report = args[3] as (fraction: number) => void;
+      return new Promise(() => undefined);
+    });
+    render(<SendToTablet machineId="m1" />);
+    fireEvent.drop(screen.getByText("Drop files here"), { dataTransfer: { files: [new File(["data"], "pit.dxf")] } });
+    fireEvent.click(screen.getByRole("button", { name: "Send to tablet" }));
+
+    act(() => report(0.5));
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("50");
+    expect(screen.getByRole("button", { name: /Uploading 50%/ })).toBeTruthy();
+
+    act(() => report(1));
+    expect(screen.getByText("Upload complete. Saving on the server…")).toBeTruthy();
   });
 
   it("blocks a file over the limit", () => {
