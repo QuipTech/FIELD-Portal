@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SendToTablet } from "./sendToTablet";
 
@@ -27,11 +27,48 @@ describe("SendToTablet", () => {
     fireEvent.drop(screen.getByText("Drop files here"), { dataTransfer: { files: [file] } });
     fireEvent.click(screen.getByRole("button", { name: "Send to tablet" }));
     await screen.findByText("Couldn't send the files. Check your connection and try again.");
-    fireEvent.click(screen.getByRole("button", { name: "Send to tablet" }));
+    fireEvent.click(screen.getByRole("button", { name: "Resend" }));
 
     await screen.findByText("Waiting");
     await waitFor(() => expect(screen.queryByRole("button", { name: "Send to tablet" })).toBeNull());
-    expect(send.mock.calls[0]).toEqual(["m1", expect.any(String), [file]]);
+    expect(send.mock.calls[0]).toEqual(["m1", expect.any(String), [file], expect.any(Function), expect.any(AbortSignal)]);
+    expect(send.mock.calls[1][1]).toBe(send.mock.calls[0][1]);
+  });
+
+  it("shows how much has uploaded", async () => {
+    list.mockResolvedValue({ sends: [] });
+    let report: (fraction: number) => void = () => undefined;
+    send.mockImplementation((...args: unknown[]) => {
+      report = args[3] as (fraction: number) => void;
+      return new Promise(() => undefined);
+    });
+    render(<SendToTablet machineId="m1" />);
+    fireEvent.drop(screen.getByText("Drop files here"), { dataTransfer: { files: [new File(["data"], "pit.dxf")] } });
+    fireEvent.click(screen.getByRole("button", { name: "Send to tablet" }));
+
+    act(() => report(0.5));
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("50");
+    expect(screen.getByRole("button", { name: /Uploading 50%/ })).toBeTruthy();
+
+    act(() => report(1));
+    expect(screen.getByText("Upload complete. Saving on the server…")).toBeTruthy();
+  });
+
+  it("cancels an upload and resends the same files", async () => {
+    list.mockResolvedValue({ sends: [] });
+    send.mockImplementation(
+      (...args: unknown[]) =>
+        new Promise((_, reject) => (args[4] as AbortSignal).addEventListener("abort", () => reject(new Error("aborted")))),
+    );
+    render(<SendToTablet machineId="m1" />);
+    const file = new File(["data"], "pit.dxf");
+    fireEvent.drop(screen.getByText("Drop files here"), { dataTransfer: { files: [file] } });
+    fireEvent.click(screen.getByRole("button", { name: "Send to tablet" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    await screen.findByText("Upload cancelled. Nothing was sent to the tablet.");
+    fireEvent.click(screen.getByRole("button", { name: "Resend" }));
+    expect(send.mock.calls[1][2]).toEqual([file]);
     expect(send.mock.calls[1][1]).toBe(send.mock.calls[0][1]);
   });
 
