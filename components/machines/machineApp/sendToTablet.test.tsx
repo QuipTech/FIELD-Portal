@@ -38,9 +38,9 @@ describe("SendToTablet", () => {
   it("blocks a file over the limit", () => {
     list.mockResolvedValue({ sends: [] });
     render(<SendToTablet machineId="m1" />);
-    const file = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.bin");
+    const file = new File([new Uint8Array(50 * 1024 * 1024 + 1)], "big.bin");
     fireEvent.change(screen.getByLabelText("Files to send to the tablet"), { target: { files: [file] } });
-    expect(screen.getByRole("alert").textContent).toBe("big.bin is over 5 MB.");
+    expect(screen.getByRole("alert").textContent).toBe("big.bin is over 50 MB.");
     expect((screen.getByRole("button", { name: "Send to tablet" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

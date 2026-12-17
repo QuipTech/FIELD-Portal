@@ -200,8 +200,8 @@ describe('send files to a tablet', () => {
 
   it('enforces the limits and file names', async () => {
     await pair();
-    const big = file('a'.repeat(5 * 1024 * 1024 + 1));
-    const full = file('a'.repeat(5 * 1024 * 1024));
+    const big = file('a'.repeat(50 * 1024 * 1024 + 1));
+    const full = file('a'.repeat(50 * 1024 * 1024));
     const refused = (names: string[], upload: ReturnType<typeof file>[]) =>
       expect(
         files.send(actors.adminA, machineId, dto(...names), upload),

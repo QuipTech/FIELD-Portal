@@ -81,7 +81,7 @@ export function DesignUpload({ onUploaded }: { onUploaded: (version: DesignVersi
           </ul>
         )}
       </div>
-      <p className="text-sm text-mutedGray">Up to 32 files, 5 MiB per file and 20 MiB total. Use the same project name to add a version.</p>
+      <p className="text-sm text-mutedGray">Up to 32 files, 50 MiB per file and 100 MiB total. Use the same project name to add a version.</p>
       {error && <p role="alert">{error}</p>}
       <Button type="submit" disabled={busy || !files.length}>{busy ? "Working…" : "Upload version"}</Button>
     </form>

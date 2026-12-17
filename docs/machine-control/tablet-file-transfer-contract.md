@@ -44,7 +44,7 @@ Use the pairing API base URL and `Authorization: Bearer <deviceToken>` on all th
 
 - A poll can return `waiting` or `downloading`. PATCH `downloading` before transferring. `arrived` and `failed` are terminal. Repeating the same PATCH is safe, including after a terminal acknowledgement. After `409`, poll again and reconcile the local journal. After `404` for a job or file, poll again and confirm the job is still active.
 - On `401 DEVICE_TOKEN_REVOKED`, try the latest saved token and apply the existing session validation and re-pair rules. `403` means the machine is inactive or its organisation has disabled Machine Control. Pause and recheck later. Existing signed URLs expire independently of API access and must be kept private.
-- An upload supports up to 32 files, 5 MiB per file and 20 MiB total. All paths are relative, Windows-compatible and case-insensitively unique. Do not assume a fixed extension list. A new Windows installation or replacement pairing receives only deliveries submitted to its own pairing. Send the version again from the Portal to seed it.
+- An upload supports up to 32 files, 50 MiB per file and 100 MiB total. All paths are relative, Windows-compatible and case-insensitively unique. Do not assume a fixed extension list. A new Windows installation or replacement pairing receives only deliveries submitted to its own pairing. Send the version again from the Portal to seed it.
 
 ## Acceptance checks on a Windows tablet
 

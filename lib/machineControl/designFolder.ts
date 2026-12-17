@@ -47,9 +47,9 @@ export async function readDroppedDesignFiles(transfer: DataTransfer): Promise<De
 
 export function designUploadBody(project: string, files: DesignUploadFile[]) {
   if (!project.trim() || !files.length) throw new Error("Enter a project and select at least one file.");
-  if (files.length > 32 || files.some(({ file }) => file.size > 5 * 1024 * 1024) ||
-      files.reduce((total, { file }) => total + file.size, 0) > 20 * 1024 * 1024) {
-    throw new Error("A version can contain 32 files, up to 5 MiB each and 20 MiB total.");
+  if (files.length > 32 || files.some(({ file }) => file.size > 50 * 1024 * 1024) ||
+      files.reduce((total, { file }) => total + file.size, 0) > 100 * 1024 * 1024) {
+    throw new Error("A version can contain 32 files, up to 50 MiB each and 100 MiB total.");
   }
   const body = new FormData();
   body.set("project", project);

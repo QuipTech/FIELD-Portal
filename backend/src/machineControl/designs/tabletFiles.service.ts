@@ -40,12 +40,12 @@ export const tabletFileErrors = {
   fileTooLarge: () =>
     new PayloadTooLargeException({
       code: 'tablet_file_too_large',
-      message: 'A file can be up to 5 MB.',
+      message: 'A file can be up to 50 MB.',
     }),
   sendTooLarge: () =>
     new PayloadTooLargeException({
       code: 'tablet_send_too_large',
-      message: 'One send can be up to 20 MB in total.',
+      message: 'One send can be up to 100 MB in total.',
     }),
   noTablet: () =>
     new ConflictException({
