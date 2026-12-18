@@ -7,7 +7,7 @@ import { Icon } from "@/components/icons/icon";
 import { ConnectMachineAppDialog } from "@/components/machines/machineApp/connectMachineAppDialog";
 import { RemoteSessionButton } from "@/components/machines/machineApp/remoteSessionButton";
 import { ResetTabletPasswordDialog } from "@/components/machines/machineApp/resetTabletPasswordDialog";
-import { SendToTablet } from "@/components/machines/machineApp/sendToTablet";
+import { TabletFilesPanel } from "@/components/machines/machineApp/tabletFilesPanel";
 import { buttonBaseClasses, buttonSizeClasses, buttonVariantClasses } from "@/components/ui/buttonStyles";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirmDialog";
@@ -99,26 +99,25 @@ const MachineAppPage = () => {
             {device.platform && <span className="capitalize">{device.platform}</span>}
             {device.appVersion && <span>App version {device.appVersion}</span>}
           </div>
-          <div className="flex flex-col items-start gap-2 border-t border-borderGray pt-4">
-            <span className="text-[15px] font-medium text-ink">File transfer</span>
-            <p className="text-sm text-bodyGray">Use Send to Portal on the paired tablet. Files appear automatically in this machine&apos;s Documents.</p>
+          <div className="flex max-w-xl flex-col items-start gap-2 border-t border-borderGray pt-4">
+            <span className="text-[15px] font-medium text-ink">Files</span>
+            <p className="text-sm text-bodyGray">
+              Send files to the tablet (they appear under Files › Remote session files) and see what the tablet sent with Send to Portal.
+              Every file is saved to this machine&apos;s History and Documents.
+            </p>
+            <TabletFilesPanel
+              machineId={machineId}
+              canSend={canManage && can(PERMISSIONS.sendMachineControlFiles)}
+              canReceive={can(PERMISSIONS.viewMachines)}
+            />
             <Link
               href={`/machines/${machineId}/documents`}
-              className={`${buttonBaseClasses} ${buttonVariantClasses.primary} ${buttonSizeClasses.md}`}
+              className={`${buttonBaseClasses} ${buttonVariantClasses.ghost} ${buttonSizeClasses.sm}`}
             >
               <Icon name="file" />
-              View machine documents
+              View all machine documents
             </Link>
           </div>
-          {canManage && can(PERMISSIONS.sendMachineControlFiles) && (
-            <div className="mt-2 flex max-w-xl flex-col items-start gap-2 border-t border-borderGray pt-4">
-              <span className="text-[15px] font-medium text-ink">Send to tablet</span>
-              <p className="text-sm text-bodyGray">
-                Files appear on the tablet under Files › Remote session files. Each send is saved to this machine&apos;s History.
-              </p>
-              <SendToTablet machineId={machineId} />
-            </div>
-          )}
           <div className="mt-2 flex flex-col items-start gap-2 border-t border-borderGray pt-4">
             <span className="text-[15px] font-medium text-ink">Remote access</span>
             <p className="text-sm text-bodyGray">

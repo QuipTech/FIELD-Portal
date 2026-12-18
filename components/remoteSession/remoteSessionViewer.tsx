@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "@/components/icons/icon";
-import { SendToTablet } from "@/components/machines/machineApp/sendToTablet";
+import { TabletFilesPanel } from "@/components/machines/machineApp/tabletFilesPanel";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loadingSpinner";
 import { PERMISSIONS } from "@/lib/auth/permissionCodes";
@@ -89,6 +89,7 @@ export const RemoteSessionViewer = ({ machineId, machineLabel, startedSession }:
   const live = phase === "live" || phase === "connecting";
   const { can, isLoaded } = usePermissions();
   const canSendFiles = live && isLoaded && can(PERMISSIONS.sendMachineControlFiles);
+  const canReceiveFiles = live && isLoaded && can(PERMISSIONS.viewMachines);
   const [showFiles, setShowFiles] = useState(false);
   const [droppedFiles, setDroppedFiles] = useState<File[] | null>(null);
   const canControl = phase === "live" && !playbackBlocked && Boolean(session?.scope.control) &&
@@ -325,16 +326,20 @@ export const RemoteSessionViewer = ({ machineId, machineLabel, startedSession }:
               <Icon name="ext" />
             </Button>
           )}
-          {canSendFiles && (
+          {(canSendFiles || canReceiveFiles) && (
             <Button
               size="sm"
               variant="ghost"
-              className="!text-white hover:!bg-white/10"
+              className={`!text-white hover:!bg-white/10 ${showFiles ? "!bg-white/15" : ""}`}
               onClick={() => setShowFiles((open) => !open)}
               aria-expanded={showFiles}
+              title="Send files to the tablet and see what it sent"
             >
-              <Icon name="upload" />
-              Send to tablet
+              <span className="flex items-center -space-x-1">
+                <Icon name="upload" />
+                <Icon name="download" />
+              </span>
+              Files
             </Button>
           )}
           {canControl && (
@@ -479,19 +484,28 @@ export const RemoteSessionViewer = ({ machineId, machineLabel, startedSession }:
           </div>
         )}
 
-        {canSendFiles && (
+        {(canSendFiles || canReceiveFiles) && (
           // Stays mounted when closed, so chosen files and a running send survive.
           <aside
-            aria-label="Send to tablet"
-            className={`absolute right-0 top-0 z-10 max-h-full w-80 max-w-full flex-col gap-3 overflow-y-auto rounded-bl-xl bg-surface p-4 text-ink shadow-xl ${showFiles ? "flex" : "hidden"}`}
+            aria-label="Files"
+            className={`absolute right-0 top-0 z-10 max-h-full w-96 max-w-full flex-col gap-3 overflow-y-auto rounded-bl-xl bg-surface p-4 text-ink shadow-xl ${showFiles ? "flex" : "hidden"}`}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-medium">Send to tablet</h2>
+              <h2 className="flex items-center gap-2 text-[15px] font-medium">
+                <Icon name="file" className="h-4 w-4 text-bodyGray" />
+                Files
+              </h2>
               <button type="button" aria-label="Close" onClick={() => setShowFiles(false)} className="rounded-md p-1 text-bodyGray hover:bg-fillGray">
                 <Icon name="x" className="h-4 w-4" />
               </button>
             </div>
-            <SendToTablet machineId={machineId} incoming={droppedFiles} />
+            <TabletFilesPanel
+              machineId={machineId}
+              canSend={canSendFiles}
+              canReceive={canReceiveFiles}
+              open={showFiles}
+              incoming={droppedFiles}
+            />
           </aside>
         )}
 
