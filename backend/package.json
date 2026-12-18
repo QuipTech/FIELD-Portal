@@ -23,7 +23,8 @@
     "test:passkeys": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-passkeys.json --runInBand",
     "test:billing": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-billing.json --runInBand",
     "test:push": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-push.json --runInBand",
-    "test:machine-sharing": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-machine-sharing.json --runInBand"
+    "test:machine-sharing": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-machine-sharing.json --runInBand",
+    "test:gnss": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-gnss.json --runInBand"
   },
   "dependencies": {
     "@anthropic-ai/bedrock-sdk": "^0.33.8",

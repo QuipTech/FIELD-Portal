@@ -40,6 +40,13 @@ import { RemoteRecordingService } from './remote/remoteRecording.service';
 import { RemoteSessionService } from './remote/remoteSession.service';
 import { RemoteSessionWorkerService } from './remote/remoteSessionWorker.service';
 import { DeviceDesignDeliveryService } from './designs/deviceDesignDelivery.service';
+import {
+  DeviceGnssController,
+  GnssController,
+  MachineGnssController,
+} from './gnss/gnss.controller';
+import { GnssService } from './gnss/gnss.service';
+import { GnssLteCheckWorker } from './gnss/gnssLteCheck.worker';
 
 @Module({
   imports: [JwtModule.register({})],
@@ -58,6 +65,9 @@ import { DeviceDesignDeliveryService } from './designs/deviceDesignDelivery.serv
     RemoteAccessController,
     DeviceTabletRegisterController,
     DeviceTabletController,
+    DeviceGnssController,
+    GnssController,
+    MachineGnssController,
   ],
   providers: [
     MachineAppPairingService,
@@ -79,6 +89,8 @@ import { DeviceDesignDeliveryService } from './designs/deviceDesignDelivery.serv
     RemoteSessionWorkerService,
     TabletAccessService,
     TabletCredentialsService,
+    GnssService,
+    GnssLteCheckWorker,
   ],
 })
 export class MachineControlModule {}
