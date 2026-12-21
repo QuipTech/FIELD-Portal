@@ -163,6 +163,13 @@ pool. A production deploy also fails if its user pool ID equals staging's.
 | `PRODUCTION_NEXT_PUBLIC_COGNITO_CLIENT_ID`    | prod | the production app client ID                    |
 | `PRODUCTION_NEXT_PUBLIC_COGNITO_DOMAIN`       | prod | the production hosted UI domain                 |
 
+Optional, for the dashboard map (a browser key, baked into the portal image at
+build time, so it is a GitHub variable and not a Parameter Store secret). Add
+either one shared `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` / `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID`,
+or `STAGING_…` / `PRODUCTION_…` versions of them. Restrict the key to the
+staging and production portal domains (HTTP referrers). Left unset, the deploy
+still works and the dashboard shows "needs a Google Maps API key".
+
 Any shared variable can be overridden for one environment by adding the
 prefixed name, e.g. `PRODUCTION_ACME_EMAIL`.
 
