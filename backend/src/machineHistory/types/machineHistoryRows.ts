@@ -79,6 +79,7 @@ export interface HistoryEntryRow {
   file_transfer?: {
     status: string;
     error: string | null;
+    cancelled: boolean;
     files: { name: string; sizeBytes: number }[];
   } | null;
 }

@@ -3,6 +3,30 @@ import { TabletFileSend } from './tabletFiles.types';
 
 const MAX_LISTED_SENDS = 20;
 
+export const cancelSend = async (
+  client: PoolClient,
+  machineId: string,
+  deliveryId: string,
+) =>
+  (
+    await client.query<{ result: 'cancelled' | 'finished' | null }>(
+      'SELECT mc_file_send_cancel($1, $2) AS result',
+      [machineId, deliveryId],
+    )
+  ).rows[0].result;
+
+export const hideSend = async (
+  client: PoolClient,
+  machineId: string,
+  deliveryId: string,
+) =>
+  (
+    await client.query<{ result: 'hidden' | 'pending' | null }>(
+      'SELECT mc_file_send_hide($1, $2) AS result',
+      [machineId, deliveryId],
+    )
+  ).rows[0].result;
+
 // A send already made with this ID, to make retries safe.
 export const findSend = async (
   client: PoolClient,
@@ -69,7 +93,8 @@ export const insertSendHistoryEntry = (
     ],
   );
 
-// Newest first; one send when deliveryId is given. tenantId is the machine's
+// Newest first, without the ones removed from the list; one send, removed or
+// not, when deliveryId is given. tenantId is the machine's
 // owning organisation, where its history lives.
 export const listSends = async (
   client: PoolClient,
@@ -89,7 +114,7 @@ export const listSends = async (
      LEFT JOIN users u ON u.id = e.created_by
      WHERE e.tenant_id = $1 AND e.machine_id = $2 AND e.entry_type = 'file_transfer'
        AND e.deleted_at IS NULL
-       AND ($3::uuid IS NULL OR e.design_delivery_id = $3)
+       AND (e.design_delivery_id = $3 OR ($3::uuid IS NULL AND e.send_hidden_at IS NULL))
      ORDER BY e.created_at DESC, e.id DESC
      LIMIT $4`,
     [tenantId, machineId, deliveryId, MAX_LISTED_SENDS],

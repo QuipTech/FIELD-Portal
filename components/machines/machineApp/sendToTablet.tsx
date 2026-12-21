@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirmDialog";
 import { LoadingSpinner } from "@/components/ui/loadingSpinner";
 import { UploadProgressBar } from "@/components/uploads/uploadProgressBar";
 import { toApiErrorMessage } from "@/lib/api/apiErrorMessage";
-import { listTabletFileSendsRequest, sendTabletFilesRequest } from "@/lib/api/tabletFilesApi";
+import { cancelTabletFileSendRequest, listTabletFileSendsRequest, removeTabletFileSendRequest, sendTabletFilesRequest } from "@/lib/api/tabletFilesApi";
 import { formatFileSize } from "@/lib/format/fileSize";
 import { formatShortDateTime } from "@/lib/format/shortDate";
-import { addTabletFiles, tabletFilesProblem, uploadedPerFile, type TabletFileSend } from "@/lib/types/tabletFiles";
+import { addTabletFiles, isPendingSend, pendingSendMessage, tabletFilesProblem, uploadedPerFile, type TabletFileSend } from "@/lib/types/tabletFiles";
 import { FileTransferDetails } from "./fileTransferDetails";
 
 const PENDING_POLL_MS = 3000;
@@ -37,6 +38,8 @@ export const SendToTablet = ({ machineId, incoming }: SendToTabletProps) => {
   const upload = useRef<AbortController | null>(null);
   const [sends, setSends] = useState<TabletFileSend[]>([]);
   const [listError, setListError] = useState("");
+  // The send being cancelled (pending) or removed (finished), while asking.
+  const [ending, setEnding] = useState<TabletFileSend | null>(null);
   const [revision, setRevision] = useState(0);
   // Kept until the chosen files change, so a retry can't send them twice.
   const sendId = useRef<string | null>(null);
@@ -63,7 +66,7 @@ export const SendToTablet = ({ machineId, incoming }: SendToTabletProps) => {
         if (!current) return;
         setSends(result.sends);
         setListError("");
-        if (result.sends.some((send) => send.status === "waiting" || send.status === "downloading")) delay = PENDING_POLL_MS;
+        if (result.sends.some(isPendingSend)) delay = PENDING_POLL_MS;
       } catch (loadError) {
         if (!current) return;
         setListError(toApiErrorMessage(loadError, "Couldn't refresh the send status."));
@@ -213,21 +216,49 @@ export const SendToTablet = ({ machineId, incoming }: SendToTabletProps) => {
 
       {sends.length > 0 && (
         <ul className="flex flex-col divide-y divide-borderGray rounded-lg border border-borderGray" aria-live="polite">
-          {sends.slice(0, SHOWN_SENDS).map((item) => (
+          {sends.filter((item, index) => index < SHOWN_SENDS || isPendingSend(item)).map((item) => (
             <li key={item.id} className="px-3 py-2">
-              <FileTransferDetails
-                transfer={item}
-                caption={`${formatShortDateTime(item.createdAt)}${item.senderName ? ` · ${item.senderName}` : ""}`}
-              />
-              {(item.status === "waiting" || item.status === "downloading") && (
+              <div className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <FileTransferDetails
+                    transfer={item}
+                    caption={`${formatShortDateTime(item.createdAt)}${item.senderName ? ` · ${item.senderName}` : ""}`}
+                  />
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`${isPendingSend(item) ? "Cancel sending" : "Remove from list:"} ${item.files.map((file) => file.name).join(", ")}`}
+                  onClick={() => setEnding(item)}
+                >
+                  {isPendingSend(item) ? "Cancel" : "Remove"}
+                </Button>
+              </div>
+              {isPendingSend(item) && (
                 <span className="mt-1.5 flex items-center gap-2 text-xs text-bodyGray">
                   <LoadingSpinner size="sm" />
-                  {item.status === "waiting" ? "Uploaded. Waiting for the tablet to start…" : "The tablet is downloading…"}
+                  {pendingSendMessage(item, sends)}
                 </span>
               )}
             </li>
           ))}
         </ul>
+      )}
+      {ending && (
+        <ConfirmDialog
+          title={isPendingSend(ending) ? "Cancel this send?" : "Remove from this list?"}
+          confirmLabel={isPendingSend(ending) ? "Cancel send" : "Remove"}
+          onConfirm={async () => {
+            await (isPendingSend(ending) ? cancelTabletFileSendRequest : removeTabletFileSendRequest)(machineId, ending.id);
+            setRevision((value) => value + 1);
+          }}
+          onClose={() => setEnding(null)}
+          toErrorMessage={(failure) => toApiErrorMessage(failure, "That didn't work. Check your connection and try again.")}
+        >
+          {isPendingSend(ending)
+            ? "The tablet stops waiting for these files and moves on to the next send. You can send them again later."
+            : "It stays in the machine's History. Files already on the tablet are not deleted."}
+        </ConfirmDialog>
       )}
       {listError && <span role="status" className="text-xs text-mutedGray">{listError}</span>}
     </div>

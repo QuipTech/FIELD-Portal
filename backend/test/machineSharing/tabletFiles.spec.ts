@@ -168,6 +168,73 @@ describe('send files to a tablet', () => {
     });
   });
 
+  it('cancels a stuck send so the tablet moves on, and removes finished ones from the list only', async () => {
+    const device = await pair();
+    const send = (name: string) =>
+      files.send(actors.adminA, machineId, dto(name), [file('a')]);
+    const stuck = await send('stuck.dxf');
+    const next = await send('next.loc');
+    await tablet.update(device, token, stuck.id, { status: 'downloading' });
+    await expect(
+      files.remove(actors.adminA, machineId, stuck.id),
+    ).rejects.toMatchObject({ response: { code: 'tablet_send_pending' } });
+
+    const cancelled = { status: 'failed', cancelled: true };
+    expect(
+      await files.cancel(actors.adminA, machineId, stuck.id),
+    ).toMatchObject(cancelled);
+    expect(
+      await files.cancel(actors.adminA, machineId, stuck.id),
+    ).toMatchObject(cancelled);
+    expect((await tablet.next(device, token)).delivery?.id).toBe(next.id);
+    await expect(
+      tablet.download(device, token, stuck.id, 0),
+    ).rejects.toMatchObject({ status: 404 });
+    await expect(
+      tablet.update(device, token, stuck.id, { status: 'arrived' }),
+    ).rejects.toMatchObject({ status: 409 });
+
+    await tablet.update(device, token, next.id, { status: 'downloading' });
+    await tablet.update(device, token, next.id, { status: 'arrived' });
+    await expect(
+      files.cancel(actors.adminA, machineId, next.id),
+    ).rejects.toMatchObject({ response: { code: 'tablet_send_finished' } });
+
+    await files.remove(actors.adminA, machineId, stuck.id);
+    expect((await files.list(actors.adminA, machineId)).sends).toMatchObject([
+      { id: next.id, status: 'arrived', cancelled: false },
+    ]);
+    const kept = await entries();
+    expect(kept).toHaveLength(2);
+    expect(kept.map((entry) => entry.fileTransfer?.cancelled).sort()).toEqual([
+      false,
+      true,
+    ]);
+  });
+
+  it('refuses to cancel or remove without access, or through another machine', async () => {
+    await pair();
+    const sent = await files.send(actors.adminA, machineId, dto('a.txt'), [
+      file('a'),
+    ]);
+    const stranger = {
+      tenantId: fixture.ids.setUpTenant,
+      userId: fixture.ids.setUpAdmin,
+      email: 'admin@old.test',
+    };
+    for (const attempt of [
+      () => files.cancel(stranger, machineId, sent.id),
+      () => files.remove(stranger, machineId, sent.id),
+      () => files.cancel(actors.adminA, world.shared2.id, sent.id),
+      () => files.cancel(actors.adminA, machineId, randomUUID()),
+    ]) {
+      await expect(attempt()).rejects.toMatchObject({ status: 404 });
+    }
+    expect((await files.list(actors.adminA, machineId)).sends).toMatchObject([
+      { status: 'waiting' },
+    ]);
+  });
+
   it('needs contribute access and records the send in the owner history', async () => {
     await pair();
     const sender = {
@@ -175,8 +242,7 @@ describe('send files to a tablet', () => {
       userId: fixture.ids.setUpAdmin,
       email: 'admin@old.test',
     };
-    const send = () =>
-      files.send(sender, machineId, dto('a.txt'), [file('a')]);
+    const send = () => files.send(sender, machineId, dto('a.txt'), [file('a')]);
     await expect(send()).rejects.toMatchObject({ status: 404 });
 
     const services = servicesOf(fixture);
@@ -203,9 +269,8 @@ describe('send files to a tablet', () => {
     const big = file('a'.repeat(50 * 1024 * 1024 + 1));
     const full = file('a'.repeat(50 * 1024 * 1024));
     const refused = (names: string[], upload: ReturnType<typeof file>[]) =>
-      expect(
-        files.send(actors.adminA, machineId, dto(...names), upload),
-      ).rejects;
+      expect(files.send(actors.adminA, machineId, dto(...names), upload))
+        .rejects;
     await refused(['big.bin'], [big]).toMatchObject({
       response: { code: 'tablet_file_too_large' },
     });
