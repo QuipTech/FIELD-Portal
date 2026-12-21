@@ -13,6 +13,9 @@ SCOPED_SETTINGS=(EC2_INSTANCE_ID PORTAL_DOMAIN API_DOMAIN
   NEXT_PUBLIC_COGNITO_USER_POOL_ID NEXT_PUBLIC_COGNITO_CLIENT_ID
   NEXT_PUBLIC_COGNITO_DOMAIN)
 SHAREABLE_SETTINGS=(AWS_REGION AWS_DEPLOY_ROLE_ARN DEPLOY_BUCKET ACME_EMAIL)
+# Public browser settings that may be left unset: the feature they power
+# (the dashboard map) then shows a notice instead of failing the deploy.
+OPTIONAL_SHAREABLE_SETTINGS=(NEXT_PUBLIC_GOOGLE_MAPS_API_KEY NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID)
 
 case "$BRANCH" in
   main) environment=production ;;
@@ -42,6 +45,10 @@ output_setting() {
 
 for name in "${SCOPED_SETTINGS[@]}"; do output_setting "$name" scoped; done
 for name in "${SHAREABLE_SETTINGS[@]}"; do output_setting "$name" shareable; done
+for name in "${OPTIONAL_SHAREABLE_SETTINGS[@]}"; do
+  value=$(jq -r --arg scoped "${prefix}_$name" --arg shared "$name" '.[$scoped] // .[$shared] // ""' <<< "$VARS_JSON")
+  echo "$name=$value" >> "$GITHUB_OUTPUT"
+done
 
 if ((${#missing[@]})); then
   printf '::error::Missing repository variable: %s\n' "${missing[@]}"

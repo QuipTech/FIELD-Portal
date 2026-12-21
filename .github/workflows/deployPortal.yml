@@ -32,6 +32,8 @@ jobs:
       cognitoUserPoolId: ${{ steps.config.outputs.NEXT_PUBLIC_COGNITO_USER_POOL_ID }}
       cognitoClientId: ${{ steps.config.outputs.NEXT_PUBLIC_COGNITO_CLIENT_ID }}
       cognitoDomain: ${{ steps.config.outputs.NEXT_PUBLIC_COGNITO_DOMAIN }}
+      googleMapsApiKey: ${{ steps.config.outputs.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
+      googleMapsMapId: ${{ steps.config.outputs.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID }}
     steps:
       - uses: actions/checkout@v4
       - id: config
@@ -106,6 +108,8 @@ jobs:
             NEXT_PUBLIC_COGNITO_USER_POOL_ID=${{ needs.resolveConfig.outputs.cognitoUserPoolId }}
             NEXT_PUBLIC_COGNITO_CLIENT_ID=${{ needs.resolveConfig.outputs.cognitoClientId }}
             NEXT_PUBLIC_COGNITO_DOMAIN=${{ needs.resolveConfig.outputs.cognitoDomain }}
+            NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=${{ needs.resolveConfig.outputs.googleMapsApiKey }}
+            NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID=${{ needs.resolveConfig.outputs.googleMapsMapId }}
           cache-from: type=gha,scope=portal-${{ needs.resolveConfig.outputs.environment }}
           cache-to: type=gha,scope=portal-${{ needs.resolveConfig.outputs.environment }},mode=max
 
