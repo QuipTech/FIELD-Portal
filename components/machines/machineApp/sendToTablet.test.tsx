@@ -5,8 +5,12 @@ import { SendToTablet } from "./sendToTablet";
 
 const list = vi.fn();
 const send = vi.fn();
+const cancelSend = vi.fn();
+const removeSend = vi.fn();
 vi.mock("@/lib/api/tabletFilesApi", () => ({
   listTabletFileSendsRequest: (...args: unknown[]) => list(...args),
+  cancelTabletFileSendRequest: (...args: unknown[]) => cancelSend(...args),
+  removeTabletFileSendRequest: (...args: unknown[]) => removeSend(...args),
   sendTabletFilesRequest: (...args: unknown[]) => send(...args),
 }));
 
@@ -70,6 +74,29 @@ describe("SendToTablet", () => {
     fireEvent.click(screen.getByRole("button", { name: "Resend" }));
     expect(send.mock.calls[1][2]).toEqual([file]);
     expect(send.mock.calls[1][1]).toBe(send.mock.calls[0][1]);
+  });
+
+  it("cancels a pending send and removes a finished one", async () => {
+    const item = (id: string, status: string, minute: number) => ({
+      id, sendId: id, status, error: null, senderName: "Ada", createdAt: `2026-11-27T01:0${minute}:00Z`, updatedAt: `2026-11-27T01:0${minute}:00Z`,
+      files: [{ name: `${id}.dxf`, sizeBytes: 4 }],
+    });
+    list.mockResolvedValue({ sends: [item("later", "waiting", 3), item("stuck", "downloading", 2), item("old", "arrived", 1)] });
+    cancelSend.mockResolvedValue({});
+    removeSend.mockResolvedValue(undefined);
+    render(<SendToTablet machineId="m1" />);
+
+    await screen.findByText("Uploaded. Waiting for an earlier send to finish…");
+    expect(screen.getByText(/hasn't finished this download/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel sending stuck.dxf" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel send" }));
+    await waitFor(() => expect(screen.queryByText("Cancel this send?")).toBeNull());
+    expect(cancelSend).toHaveBeenCalledWith("m1", "stuck");
+    expect(list).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove from list: old.dxf" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await waitFor(() => expect(removeSend).toHaveBeenCalledWith("m1", "old"));
   });
 
   it("blocks a file over the limit", () => {

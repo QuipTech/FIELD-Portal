@@ -12,15 +12,14 @@ const STATUS: Record<DesignStatus, { label: string; tone: Tone }> = {
   failed: { label: "Failed", tone: "danger" },
 };
 
-export const FileTransferStatusTag = ({ status }: { status: DesignStatus }) => (
-  <Tag tone={STATUS[status].tone}>{STATUS[status].label}</Tag>
-);
+export const FileTransferStatusTag = ({ status, cancelled }: Pick<FileTransferSummary, "status" | "cancelled">) =>
+  cancelled ? <Tag>Cancelled</Tag> : <Tag tone={STATUS[status].tone}>{STATUS[status].label}</Tag>;
 
 // The files of one send to a tablet, with where it stands.
 export const FileTransferDetails = ({ transfer, caption }: { transfer: FileTransferSummary; caption?: string }) => (
   <div className="flex flex-col gap-1.5">
     <div className="flex flex-wrap items-center gap-2">
-      <FileTransferStatusTag status={transfer.status} />
+      <FileTransferStatusTag status={transfer.status} cancelled={transfer.cancelled} />
       {caption && <span className="text-xs text-mutedGray">{caption}</span>}
     </div>
     <ul className="flex flex-col gap-1">
@@ -34,6 +33,6 @@ export const FileTransferDetails = ({ transfer, caption }: { transfer: FileTrans
         </li>
       ))}
     </ul>
-    {transfer.error && <span className="text-xs text-danger">{transfer.error}</span>}
+    {transfer.error && !transfer.cancelled && <span className="text-xs text-danger">{transfer.error}</span>}
   </div>
 );

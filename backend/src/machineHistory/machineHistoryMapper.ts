@@ -98,6 +98,7 @@ export const toHistoryEntry = async (
     ? {
         status: row.file_transfer.status,
         error: row.file_transfer.error,
+        cancelled: row.file_transfer.cancelled,
         files: row.file_transfer.files,
       }
     : null,

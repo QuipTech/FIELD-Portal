@@ -21,6 +21,8 @@ export interface TabletFileSend {
   sendId: string;
   status: 'waiting' | 'downloading' | 'arrived' | 'failed';
   error: string | null;
+  // Cancelled in the Portal; its status is then 'failed'.
+  cancelled: boolean;
   senderName: string | null;
   createdAt: string;
   updatedAt: string;
