@@ -257,7 +257,7 @@ type MachineDocument = {
   open.
 - Open, save and share each file. Refetch for a fresh URL if it has expired.
 - The tablet can send PDF, DOC, DOCX, JPG, PNG, HEIC, DXF, LOC, XML and CFG up
-  to 20 MiB. DXF, LOC, XML and CFG have `contentType`
+  to 50 MiB. DXF, LOC, XML and CFG have `contentType`
   `application/octet-stream`: offer save and share, not a preview.
 
 ---

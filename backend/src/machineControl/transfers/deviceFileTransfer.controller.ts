@@ -12,7 +12,7 @@ import {
   MACHINE_DOCUMENT_TYPES,
   MachineDocumentType,
 } from '../../machineHistory/dto/machineDocumentDtos';
-import { MACHINE_DOCUMENT_RULE } from '../../storage/storageFileRules';
+import { TABLET_DOCUMENT_RULE } from '../../storage/storageFileRules';
 import { IncomingFile } from '../../storage/types/storedFile';
 import { PairedDevice } from '../session/deviceSession.service';
 import {
@@ -39,7 +39,7 @@ export class DeviceFileTransferController {
   @Post()
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: MACHINE_DOCUMENT_RULE.maxBytes, files: 1, fields: 2 },
+      limits: { fileSize: TABLET_DOCUMENT_RULE.maxBytes, files: 1, fields: 2 },
     }),
   )
   upload(

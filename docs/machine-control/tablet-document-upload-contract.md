@@ -3,7 +3,7 @@
 ## Windows app behavior
 
 1. Show **Send to Portal** when the tablet has a valid pairing. Use the machine label from the pairing or session response to show the destination.
-2. Open a file picker. Accept PDF, DOC, DOCX, JPG, JPEG, PNG, HEIC, DXF, LOC, XML and CFG (any letter case) up to 20 MiB (20,971,520 bytes). DXF, LOC, XML and CFG are stored unchanged as `application/octet-stream`; their contents are not validated, except that a renamed Windows executable is refused. For multiple selections, send a separate request and generate a separate UUID for each file.
+2. Open a file picker. Accept PDF, DOC, DOCX, JPG, JPEG, PNG, HEIC, DXF, LOC, XML and CFG (any letter case) up to 50 MiB (52,428,800 bytes). DXF, LOC, XML and CFG are stored unchanged as `application/octet-stream`; their contents are not validated, except that a renamed Windows executable is refused. For multiple selections, send a separate request and generate a separate UUID for each file.
 3. Upload after the operator confirms the selection. Show progress, success and a retry action. Save the transfer UUID with the pending upload so retries after a network interruption or app restart reuse the same UUID. Keep pending uploads tied to their original pairing.
 4. On a successful receipt, show **Sent to Portal**. The Portal files it under the paired machine’s Documents tab even if nobody has the Portal open. The visible Documents tab checks for updates every 10 seconds.
 

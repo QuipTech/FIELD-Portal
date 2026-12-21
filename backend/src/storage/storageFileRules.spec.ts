@@ -4,6 +4,7 @@ import {
   DOCUMENT_RULE,
   MACHINE_DOCUMENT_RULE,
   PHOTO_RULE,
+  TABLET_DOCUMENT_RULE,
   validateIncomingFile,
 } from './storageFileRules';
 
@@ -66,6 +67,24 @@ describe('MACHINE_DOCUMENT_RULE', () => {
       validateIncomingFile(
         file('big.pdf', PDF, 20 * 1024 * 1024 + 1),
         MACHINE_DOCUMENT_RULE,
+      ),
+    ).toThrow(PayloadTooLargeException);
+  });
+});
+
+describe('TABLET_DOCUMENT_RULE', () => {
+  it('accepts a file of 50 MB and refuses a larger one', () => {
+    const limit = 50 * 1024 * 1024;
+    expect(
+      validateIncomingFile(
+        file('site.dxf', [0x30, 0x0a], limit),
+        TABLET_DOCUMENT_RULE,
+      ).extension,
+    ).toBe('dxf');
+    expect(() =>
+      validateIncomingFile(
+        file('site.dxf', [0x30, 0x0a], limit + 1),
+        TABLET_DOCUMENT_RULE,
       ),
     ).toThrow(PayloadTooLargeException);
   });

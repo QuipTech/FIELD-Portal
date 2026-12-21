@@ -4,7 +4,7 @@ import { isSafeSvg } from './svgSafety';
 
 const MB = 1024 * 1024;
 
-interface FileRule {
+export interface FileRule {
   label: string;
   maxBytes: number;
   // Accepted extensions and the content type each is stored as.
@@ -78,6 +78,13 @@ export const MACHINE_DOCUMENT_RULE: FileRule = {
     ...PHOTO_RULE.contentTypes,
     ...MACHINE_DATA_CONTENT_TYPES,
   },
+};
+
+// The same files sent from a machine's tablet: designs are often large, so
+// the limit matches sending to a tablet.
+export const TABLET_DOCUMENT_RULE: FileRule = {
+  ...MACHINE_DOCUMENT_RULE,
+  maxBytes: 50 * MB,
 };
 
 const startsWith = (buffer: Buffer, bytes: number[], offset = 0) =>
