@@ -80,6 +80,7 @@ export interface HistoryEntry {
 export interface FileTransferSummary {
   status: string;
   error: string | null;
+  cancelled: boolean;
   files: { name: string; sizeBytes: number }[];
 }
 

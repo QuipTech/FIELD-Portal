@@ -55,10 +55,12 @@ The tablet does not call these.
 | --- | --- | --- | --- |
 | `POST /machines/{machineId}/tablet-files` | `mc.deliver` | Own machine, or a `contribute` share | `201`, a send |
 | `GET /machines/{machineId}/tablet-files` | `mc.view` | Any access | `200 { "sends": [ … ] }`, newest first, at most 20 |
+| `POST /machines/{machineId}/tablet-files/{id}/cancel` | `mc.deliver` | As for sending | `200`, the send, now `failed` with `cancelled: true` |
+| `DELETE /machines/{machineId}/tablet-files/{id}` | `mc.deliver` | As for sending | `204`; hides a finished send from the list, History keeps it |
 
 `mc.deliver` belongs to Owner, Organisation Admin, Customer and Technical
 Manager by default. `mc.remote` is not needed, and no open session is needed.
-Both calls need an active machine.
+All calls need an active machine.
 
 ### POST request
 
@@ -84,6 +86,7 @@ send (`201`) and creates nothing.
   "sendId": "6f1c0c1e-3b8f-4f7a-9d55-2a1f6c3b7e10",
   "status": "waiting",
   "error": null,
+  "cancelled": false,
   "senderName": "Sam Support",
   "createdAt": "2026-11-27T04:05:00.000+00:00",
   "updatedAt": "2026-11-27T04:05:00.000+00:00",
@@ -112,6 +115,9 @@ Branch on the HTTP status and `code`.
 | `409` | `machine_has_no_tablet` | No tablet has been on this machine |
 | `409` | `tablet_removed` | Its tablet was removed and none added since |
 | `409` | `tablet_send_id_reused` | `sendId` already used for other files or another machine |
+| `409` | `tablet_send_finished` | Cancelling a send that already arrived or failed |
+| `409` | `tablet_send_pending` | Removing a send that is still waiting or downloading |
+| `404` | `tablet_send_not_found` | No such send on this machine for the caller's organisation |
 | `400` | `tablet_files_invalid` | No files, an empty file, or a bad or repeated name; `names` not matching the files |
 | `400` | `tablet_too_many_files` | More than 32 files |
 | `413` | `tablet_file_too_large` | A file over 50 MiB |
@@ -168,6 +174,13 @@ A send looks like any other delivery:
   with the same `project` name. Keep folders keyed by `projectId`.
 - Deliveries are still handled one at a time, oldest first. A send queues
   behind any design delivery already waiting for that tablet.
+
+### A delivery cancelled in the Portal
+
+A `waiting` or `downloading` send can be cancelled. `next` then returns the
+following delivery. For the cancelled one, `files/{index}` answers `404` and
+PATCH `downloading` or `arrived` answers `409`: stop that download, discard its
+partial files and poll `next` again. No event is sent.
 
 ## New socket event: `design:available`
 

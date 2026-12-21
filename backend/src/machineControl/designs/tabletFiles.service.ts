@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  NotFoundException,
   PayloadTooLargeException,
 } from '@nestjs/common';
 import { createHash } from 'crypto';
@@ -57,6 +58,21 @@ export const tabletFileErrors = {
       code: 'tablet_removed',
       message:
         "This machine's tablet was disconnected. Add it again before sending.",
+    }),
+  notFound: () =>
+    new NotFoundException({
+      code: 'tablet_send_not_found',
+      message: 'This send was not found.',
+    }),
+  finished: () =>
+    new ConflictException({
+      code: 'tablet_send_finished',
+      message: 'This send has already finished, so it can’t be cancelled.',
+    }),
+  pending: () =>
+    new ConflictException({
+      code: 'tablet_send_pending',
+      message: 'Cancel this send before removing it.',
     }),
   sendIdReused: () =>
     new ConflictException({
@@ -114,14 +130,67 @@ export class TabletFilesService {
       };
     });
 
+  // Ends a waiting or downloading send, so the tablet moves on to the next.
+  cancel = (
+    actor: AuthenticatedUser,
+    machineId: string,
+    deliveryId: string,
+  ): Promise<TabletFileSend> =>
+    this.db.withActor(actor, async (client) => {
+      const access = await requireMachineAccess(
+        client,
+        machineId,
+        'contribute',
+      );
+      const result = await repo.cancelSend(client, machineId, deliveryId);
+      if (!result) throw tabletFileErrors.notFound();
+      if (result === 'finished') throw tabletFileErrors.finished();
+      await authRepository.insertAuditLog(client, {
+        tenantId: actor.tenantId,
+        userId: actor.userId,
+        action: 'update',
+        entityType: 'mc_design_delivery',
+        entityId: deliveryId,
+        metadata: { machineId, cancelled: true },
+      });
+      const [send] = await repo.listSends(
+        client,
+        access.tenantId,
+        machineId,
+        deliveryId,
+      );
+      if (!send) throw tabletFileErrors.notFound();
+      return send;
+    });
+
+  // Takes a finished send off the list; its history entry stays.
+  remove = (
+    actor: AuthenticatedUser,
+    machineId: string,
+    deliveryId: string,
+  ): Promise<void> =>
+    this.db.withActor(actor, async (client) => {
+      await requireMachineAccess(client, machineId, 'contribute');
+      const result = await repo.hideSend(client, machineId, deliveryId);
+      if (!result) throw tabletFileErrors.notFound();
+      if (result === 'pending') throw tabletFileErrors.pending();
+      await authRepository.insertAuditLog(client, {
+        tenantId: actor.tenantId,
+        userId: actor.userId,
+        action: 'update',
+        entityType: 'mc_design_delivery',
+        entityId: deliveryId,
+        metadata: { machineId, removedFromList: true },
+      });
+    });
+
   async send(
     actor: AuthenticatedUser,
     machineId: string,
     dto: SendTabletFiles,
     files: IncomingFile[],
   ): Promise<TabletFileSend> {
-    if (!files.length)
-      throw tabletFileErrors.invalid('Choose a file to send.');
+    if (!files.length) throw tabletFileErrors.invalid('Choose a file to send.');
     if (files.length > MAX_DESIGN_FILES) throw tabletFileErrors.tooMany();
     const names = readNames(dto.names, files);
     if (files.some((file) => !file.size))
@@ -165,9 +234,7 @@ export class TabletFilesService {
     const manifest: DesignFile[] = [];
     const removeStored = () =>
       Promise.allSettled(
-        manifest.map(({ key }) =>
-          this.storage.deleteFile(key, actor.tenantId),
-        ),
+        manifest.map(({ key }) => this.storage.deleteFile(key, actor.tenantId)),
       );
     try {
       for (const [index, file] of files.entries()) {

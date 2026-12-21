@@ -4,9 +4,12 @@ import {
   Body,
   Catch,
   Controller,
+  Delete,
   Get,
   Header,
+  HttpCode,
   HttpException,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   PayloadTooLargeException,
@@ -27,7 +30,10 @@ import { RequireActiveMachineGuard } from '../../machineLifecycle/activeMachine/
 import { IncomingFile } from '../../storage/types/storedFile';
 import { MC_PERMISSIONS } from '../access/machineControlAccess';
 import { RequireMachineControlGuard } from '../access/requireMachineControl.guard';
-import { MAX_DESIGN_FILE_BYTES, MAX_DESIGN_FILES } from './designDelivery.types';
+import {
+  MAX_DESIGN_FILE_BYTES,
+  MAX_DESIGN_FILES,
+} from './designDelivery.types';
 import { tabletFileErrors, TabletFilesService } from './tabletFiles.service';
 import { SendTabletFiles } from './tabletFiles.types';
 
@@ -90,5 +96,27 @@ export class TabletFilesController {
     @UploadedFiles() files: IncomingFile[],
   ) {
     return this.tabletFiles.send(actor, machineId, dto, files ?? []);
+  }
+
+  @Post(':deliveryId/cancel')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(MC_PERMISSIONS.deliver)
+  cancel(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Param('machineId', ParseUUIDPipe) machineId: string,
+    @Param('deliveryId', ParseUUIDPipe) deliveryId: string,
+  ) {
+    return this.tabletFiles.cancel(actor, machineId, deliveryId);
+  }
+
+  @Delete(':deliveryId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequirePermissions(MC_PERMISSIONS.deliver)
+  remove(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Param('machineId', ParseUUIDPipe) machineId: string,
+    @Param('deliveryId', ParseUUIDPipe) deliveryId: string,
+  ) {
+    return this.tabletFiles.remove(actor, machineId, deliveryId);
   }
 }
