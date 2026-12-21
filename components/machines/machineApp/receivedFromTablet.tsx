@@ -42,7 +42,7 @@ export const ReceivedFromTablet = ({ files, isLoading, error, freshIds, onRefres
           </span>
           <span className="text-sm font-medium text-ink">Nothing from the tablet yet</span>
           <span className="text-xs text-bodyGray">
-            On the tablet, open Send to Portal and choose a file (PDF, DOC, DOCX, JPG, PNG or HEIC, up to 20 MB). It shows up here by itself.
+            On the tablet, open Send to Portal and choose a file (PDF, DOC, DOCX, JPG, PNG, HEIC, DXF, LOC, XML or CFG, up to 20 MB). It shows up here by itself.
           </span>
         </div>
       ) : (

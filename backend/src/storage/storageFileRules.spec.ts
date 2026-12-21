@@ -31,6 +31,29 @@ describe('MACHINE_DOCUMENT_RULE', () => {
     ).toBe('image/png');
   });
 
+  it.each(['site.DXF', 'site.LOC', 'surface.XML', 'machine.cfg'])(
+    'accepts the machine file %s, text or binary, as opaque data',
+    (name) => {
+      for (const bytes of [[...Buffer.from('0\nSECTION\n')], [0, 1, 0xff]]) {
+        expect(
+          validateIncomingFile(file(name, bytes), MACHINE_DOCUMENT_RULE),
+        ).toEqual({
+          extension: name.split('.')[1].toLowerCase(),
+          contentType: 'application/octet-stream',
+        });
+      }
+      expect(() =>
+        validateIncomingFile(
+          file(name, [0x4d, 0x5a, 0x90, 0x00]),
+          MACHINE_DOCUMENT_RULE,
+        ),
+      ).toThrow(BadRequestException);
+      expect(() =>
+        validateIncomingFile(file(name, [0x30, 0x0a]), DOCUMENT_RULE),
+      ).toThrow(BadRequestException);
+    },
+  );
+
   it('refuses a renamed executable and anything over 20 MB', () => {
     const executable = [0x4d, 0x5a, 0x90, 0x00];
     expect(() =>

@@ -57,11 +57,27 @@ export const CASE_ATTACHMENT_RULE: FileRule = {
   contentTypes: { ...PHOTO_RULE.contentTypes, ...DOCUMENT_RULE.contentTypes },
 };
 
-// Files about one machine: PDF or Word reports, or a scan or photo of one.
+// Design, localisation and configuration files machines exchange. Stored as
+// opaque data so a browser downloads them and never renders one (XML can
+// carry scripts).
+const MACHINE_DATA_CONTENT_TYPES: Record<string, string> = {
+  dxf: 'application/octet-stream',
+  loc: 'application/octet-stream',
+  xml: 'application/octet-stream',
+  cfg: 'application/octet-stream',
+};
+
+// Files about one machine: PDF or Word reports, a scan or photo of one, or
+// the machine's own data files.
 export const MACHINE_DOCUMENT_RULE: FileRule = {
-  label: 'PDF or Word documents, or scans (JPG, PNG, HEIC)',
+  label:
+    'PDF or Word documents, scans (JPG, PNG, HEIC) or machine files (DXF, LOC, XML, CFG)',
   maxBytes: 20 * MB,
-  contentTypes: { ...DOCUMENT_RULE.contentTypes, ...PHOTO_RULE.contentTypes },
+  contentTypes: {
+    ...DOCUMENT_RULE.contentTypes,
+    ...PHOTO_RULE.contentTypes,
+    ...MACHINE_DATA_CONTENT_TYPES,
+  },
 };
 
 const startsWith = (buffer: Buffer, bytes: number[], offset = 0) =>
@@ -91,6 +107,13 @@ const hasMatchingSignature = (extension: string, buffer: Buffer): boolean => {
       );
     case 'svg':
       return isSafeSvg(buffer);
+    // These have no common signature (each can be text or a maker's binary
+    // format), so only a renamed Windows executable ("MZ") is refused.
+    case 'dxf':
+    case 'loc':
+    case 'xml':
+    case 'cfg':
+      return !startsWith(buffer, [0x4d, 0x5a]);
     default:
       return false;
   }

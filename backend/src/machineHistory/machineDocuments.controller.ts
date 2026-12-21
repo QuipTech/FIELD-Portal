@@ -47,7 +47,8 @@ export class MachineDocumentsController {
     return this.documents.listDocuments(user, machineId, query.type ?? null);
   }
 
-  // multipart/form-data: `file` (PDF, Word, JPG, PNG, HEIC, ≤ 20 MB),
+  // multipart/form-data: `file` (PDF, Word, JPG, PNG, HEIC, DXF, LOC,
+  // XML, CFG, ≤ 20 MB),
   // `documentType` and optional `historyEntryId`.
   @Post()
   @RequirePermissions('history.create')
