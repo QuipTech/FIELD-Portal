@@ -68,6 +68,13 @@ describe("DocumentViewer", () => {
     expect(screen.getByRole("link", { name: "Download" }).getAttribute("href")).toBe("https://signed/save");
   });
 
+  it("offers a machine file as a download without calling it a Word file", () => {
+    render(<DocumentViewer document={viewable("application/octet-stream", "site.dxf")} onClose={vi.fn()} />);
+    expect(screen.getByText("No preview for this file")).toBeTruthy();
+    expect(screen.queryByText(/Word/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Download" }).getAttribute("href")).toBe("https://signed/save");
+  });
+
   it("turns scripts off in a Word file's frame", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
     render(<DocumentViewer document={viewable(DOCX, "c.docx")} onClose={vi.fn()} />);

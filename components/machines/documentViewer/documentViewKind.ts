@@ -1,5 +1,6 @@
-// How a machine document is shown in the portal. "none" is an old .doc file:
-// nothing in the browser can read that format, so it's offered as a download.
+// How a machine document is shown in the portal. "none" is an old .doc
+// file or a machine file (DXF, LOC, XML, CFG): the browser doesn't draw those,
+// so they're offered as a download.
 export type DocumentViewKind = "pdf" | "image" | "heic" | "docx" | "none";
 
 const KINDS_BY_CONTENT_TYPE: Record<string, DocumentViewKind> = {

@@ -12,8 +12,9 @@ export const machineDocumentTypeLabels: Record<MachineDocumentType, string> = {
 };
 
 export const MAX_DOCUMENT_BYTES = 20 * 1024 * 1024;
-// The Documents tab also takes scans; an entry's photos have their own button.
-export const DOCUMENT_ACCEPT = ".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic";
+// The Documents tab also takes scans and machine files (designs, localisation,
+// configuration); an entry's photos have their own button.
+export const DOCUMENT_ACCEPT = ".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic,.dxf,.loc,.xml,.cfg";
 export const ENTRY_DOCUMENT_ACCEPT = ".pdf,.doc,.docx";
 
 export interface MachineDocumentFile {

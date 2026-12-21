@@ -28,7 +28,7 @@ import { MachineSharingPanel } from "./machineSharingPanel";
 import { usePermissions } from "@/lib/auth/usePermissions";
 import { PERMISSIONS } from "@/lib/auth/permissionCodes";
 
-const ROUTED_TABS: MachineTab[] = ["history", "documents", "machine-app", "config-history", "manuals", "cases"];
+const ROUTED_TABS: MachineTab[] = ["history", "documents", "machine-app", "tracking", "config-history", "manuals", "cases"];
 
 const LIFECYCLE_NOTICES: Record<LifecycleChangeResult["action"], string> = {
   activate: "Machine activated.",
@@ -119,6 +119,7 @@ export const MachineDetailShell = ({ machineId, children }: { machineId: string;
             active={activeTab}
             openCaseCount={machine.data?.openCaseCount ?? null}
             showMachineApp={machineControlEnabled && can(PERMISSIONS.viewMachineControl)}
+            showTracking={machineControlEnabled && can(PERMISSIONS.viewMachineControl) && isOwnMachine(machine.data)}
           />
           {activeTab === "components" && <SystemsTabs />}
           {children}

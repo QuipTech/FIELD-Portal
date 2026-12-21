@@ -6,6 +6,7 @@ import {
   AVATAR_RULE,
   CASE_ATTACHMENT_RULE,
   DOCUMENT_RULE,
+  FileRule,
   LOGO_RULE,
   MACHINE_DOCUMENT_RULE,
   PHOTO_RULE,
@@ -67,8 +68,9 @@ export class StorageService {
     file: IncomingFile | undefined,
     tenantId: string,
     machineId: string,
+    rule: FileRule = MACHINE_DOCUMENT_RULE,
   ): Promise<StoredFile> => {
-    const { contentType } = validateIncomingFile(file, MACHINE_DOCUMENT_RULE);
+    const { contentType } = validateIncomingFile(file, rule);
     return this.storeFile(
       buildMachineDocumentKey(tenantId, machineId, file!.originalname),
       file!,
