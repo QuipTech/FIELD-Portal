@@ -4,6 +4,7 @@ import {
   DOCUMENT_RULE,
   MACHINE_DOCUMENT_RULE,
   PHOTO_RULE,
+  TABLET_DOCUMENT_RULE,
   validateIncomingFile,
 } from './storageFileRules';
 
@@ -31,6 +32,29 @@ describe('MACHINE_DOCUMENT_RULE', () => {
     ).toBe('image/png');
   });
 
+  it.each(['site.DXF', 'site.LOC', 'surface.XML', 'machine.cfg'])(
+    'accepts the machine file %s, text or binary, as opaque data',
+    (name) => {
+      for (const bytes of [[...Buffer.from('0\nSECTION\n')], [0, 1, 0xff]]) {
+        expect(
+          validateIncomingFile(file(name, bytes), MACHINE_DOCUMENT_RULE),
+        ).toEqual({
+          extension: name.split('.')[1].toLowerCase(),
+          contentType: 'application/octet-stream',
+        });
+      }
+      expect(() =>
+        validateIncomingFile(
+          file(name, [0x4d, 0x5a, 0x90, 0x00]),
+          MACHINE_DOCUMENT_RULE,
+        ),
+      ).toThrow(BadRequestException);
+      expect(() =>
+        validateIncomingFile(file(name, [0x30, 0x0a]), DOCUMENT_RULE),
+      ).toThrow(BadRequestException);
+    },
+  );
+
   it('refuses a renamed executable and anything over 20 MB', () => {
     const executable = [0x4d, 0x5a, 0x90, 0x00];
     expect(() =>
@@ -43,6 +67,24 @@ describe('MACHINE_DOCUMENT_RULE', () => {
       validateIncomingFile(
         file('big.pdf', PDF, 20 * 1024 * 1024 + 1),
         MACHINE_DOCUMENT_RULE,
+      ),
+    ).toThrow(PayloadTooLargeException);
+  });
+});
+
+describe('TABLET_DOCUMENT_RULE', () => {
+  it('accepts a file of 50 MB and refuses a larger one', () => {
+    const limit = 50 * 1024 * 1024;
+    expect(
+      validateIncomingFile(
+        file('site.dxf', [0x30, 0x0a], limit),
+        TABLET_DOCUMENT_RULE,
+      ).extension,
+    ).toBe('dxf');
+    expect(() =>
+      validateIncomingFile(
+        file('site.dxf', [0x30, 0x0a], limit + 1),
+        TABLET_DOCUMENT_RULE,
       ),
     ).toThrow(PayloadTooLargeException);
   });

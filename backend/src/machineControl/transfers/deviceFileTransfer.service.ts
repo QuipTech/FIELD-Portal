@@ -8,6 +8,7 @@ import { hashToken } from '../../common/security/tokenHasher';
 import { DatabaseService } from '../../database/database.service';
 import { MachineDocumentType } from '../../machineHistory/dto/machineDocumentDtos';
 import { StorageService } from '../../storage/storage.service';
+import { TABLET_DOCUMENT_RULE } from '../../storage/storageFileRules';
 import { IncomingFile } from '../../storage/types/storedFile';
 import { findDeviceByTokenHash } from '../session/deviceSession.repository';
 import {
@@ -44,6 +45,7 @@ export class DeviceFileTransferService {
       file,
       device.tenantId,
       device.machineId,
+      TABLET_DOCUMENT_RULE,
     );
     let receipt;
     try {

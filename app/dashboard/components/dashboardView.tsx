@@ -20,6 +20,9 @@ import { MyMachinesCard } from "./myMachinesCard";
 import { PortalGuideModal } from "./portalGuideModal";
 import { describePlanBadge } from "./planBadge";
 import { BillingSetupBanner } from "@/components/billing/billingSetupBanner";
+import { usePermissions } from "@/lib/auth/usePermissions";
+import { PERMISSIONS } from "@/lib/auth/permissionCodes";
+import { FleetMapCard } from "./fleetMapCard";
 
 const DOWN_LABELS_SHOWN = 3;
 
@@ -72,6 +75,9 @@ const DashboardTopBar = () => {
 export const DashboardView = () => {
   const dashboard = useApiResource(getDashboardRequest, [], "Couldn't load the dashboard. Please try again.");
   const profile = useSignedInProfile();
+  const { can, machineControlEnabled } = usePermissions();
+  // GNSS positions come from Machine Control tablets.
+  const showFleetMap = machineControlEnabled && can(PERMISSIONS.viewMachineControl);
   const summary = dashboard.data;
 
   return (
@@ -111,6 +117,7 @@ export const DashboardView = () => {
                 tone="primary"
               />
             </div>
+            {showFleetMap && <FleetMapCard />}
             <div className="flex gap-3 max-md:flex-col">
               <FleetUptimeCard uptime={summary.fleetUptime} />
               <CasesByPriorityCard byPriority={summary.openCases.byPriority} />

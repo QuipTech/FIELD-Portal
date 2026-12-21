@@ -21,6 +21,7 @@ interface DocumentViewerProps {
 
 const NOT_SHOWABLE_DESCRIPTIONS = {
   legacyWord: "Older Word (.doc) files can't be shown in the browser. Download it to open it in Word.",
+  other: "This file type can't be shown in the browser. Download it to open it.",
   failed: "Close this and try again, or download it instead.",
 };
 
@@ -30,6 +31,7 @@ export const DocumentViewer = ({ document: file, onClose }: DocumentViewerProps)
   const [hasFailed, setHasFailed] = useState(false);
   const handleFailed = useCallback(() => setHasFailed(true), []);
   const kind = toDocumentViewKind(file.contentType);
+  const noPreview = file.contentType === "application/msword" ? NOT_SHOWABLE_DESCRIPTIONS.legacyWord : NOT_SHOWABLE_DESCRIPTIONS.other;
   const canShow = kind !== "none" && !hasFailed;
 
   useEffect(() => {
@@ -57,7 +59,7 @@ export const DocumentViewer = ({ document: file, onClose }: DocumentViewerProps)
           <EmptyState
             icon="file"
             title={hasFailed ? "Couldn't show this file" : "No preview for this file"}
-            description={hasFailed ? NOT_SHOWABLE_DESCRIPTIONS.failed : NOT_SHOWABLE_DESCRIPTIONS.legacyWord}
+            description={hasFailed ? NOT_SHOWABLE_DESCRIPTIONS.failed : noPreview}
             className="h-full"
           />
         )}

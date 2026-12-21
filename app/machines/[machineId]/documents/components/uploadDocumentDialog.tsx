@@ -102,7 +102,7 @@ export const UploadDocumentDialog = ({ machineLabel, onUpload, onFinished, onClo
               Choose files
             </Button>
           </div>
-          <span className="text-xs text-mutedGray">PDF, Word, JPG, PNG or HEIC, up to 20 MB each.</span>
+          <span className="text-xs text-mutedGray">PDF, Word, JPG, PNG, HEIC, DXF, LOC, XML or CFG, up to 20 MB each.</span>
           {hasTried && files.length === 0 && <span role="alert" className="text-xs text-danger">Choose at least one file.</span>}
           {picker.input}
         </div>
